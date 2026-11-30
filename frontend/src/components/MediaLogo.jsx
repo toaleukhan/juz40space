@@ -10,6 +10,6 @@ export default function MediaLogo({ height = 28, tone = 'light', icon = false, c
   const src = icon ? (tone === 'light' ? iconWhite : iconBlack) : (tone === 'light' ? white : black);
   return (
     <img src={src} alt="JUZ40 Media" height={height}
-      style={{ height, width: 'auto', display: 'block' }} className={className} draggable="false" />
+      style={{ height, width: 'auto' }} className={className} draggable="false" />
   );
 }
