@@ -135,6 +135,18 @@ describe.skipIf(!isLocal)('TikTok жарысы — бөлім, синхрон, �
     expect(cov.headers.get('content-type')).toBe('image/jpeg');
     expect((await realFetch(`${base}/api/tiktok/covers/nope`)).status).toBe(404);
 
+    // Кіру беті: топ-3 видео авторизациясыз, тек ашық өрістер
+    vi.useFakeTimers({ now: new Date('2026-09-20T10:00:00Z'), toFake: ['Date'] });
+    const top = await realFetch(`${base}/api/tiktok/public/top-videos`);
+    vi.useRealTimers();
+    expect(top.status).toBe(200);
+    const list = await top.json();
+    expect(list.length).toBeGreaterThan(0);
+    expect(list.length).toBeLessThanOrEqual(3);
+    expect(list[0]).toEqual({ id: expect.any(String), department: expect.any(String), views: expect.any(Number), url: expect.any(String), hasCover: expect.any(Boolean) });
+    expect(list.map((x) => x.department)).not.toContain('Juz40_team');
+    expect(list.map((x) => x.views)).toEqual([...list.map((x) => x.views)].sort((a, b) => b - a));
+
     const score = await api('PUT', '/api/tiktok/scores/2026-09/2', { token: media, body: { creativity: 8, ethics: 10, bonus: '', stabilityOverride: 7.5 } });
     expect(score.status).toBe(200);
     expect((await api('PUT', '/api/tiktok/scores/2026-09/2', { token: media, body: { statisticsOverride: 12 } })).status).toBe(400);
