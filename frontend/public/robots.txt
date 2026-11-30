@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /$
+Allow: /login
+# Бөлісу сілтемелері құпия — іздеуге шықпасын
+Disallow: /r/
+Disallow: /tiktok
+Disallow: /api/
+
+Sitemap: https://www.juz40.space/sitemap.xml

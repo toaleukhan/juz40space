@@ -8,8 +8,8 @@
 .lg-film { --h: 268px; --cell: 128px; --gap: 12px; --speed: 46s;
   position: absolute; left: -80px; right: -80px; height: var(--h); overflow: hidden; contain: paint;
   background: #0b0d10; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .6); }
-.lg-film--a { top: 12%; transform: rotate(-8deg); z-index: 2; }
-.lg-film--b { top: 45%; transform: rotate(5deg); --speed: 58s; }
+.lg-film--a { top: 7%; transform: rotate(-8deg); z-index: 2; }
+.lg-film--b { top: 36%; transform: rotate(5deg); --speed: 58s; }
 .lg-film__track { position: absolute; top: 0; bottom: 0; left: 0; display: flex; width: max-content; padding: 24px 0;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='24'%3E%3Crect x='9' y='7' width='17' height='11' rx='3' fill='%230d3b45'/%3E%3C/svg%3E") repeat-x left top / 35px 24px, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='24'%3E%3Crect x='9' y='7' width='17' height='11' rx='3' fill='%230d3b45'/%3E%3C/svg%3E") repeat-x left bottom / 35px 24px;
   will-change: transform; transform: translate3d(0, 0, 0); backface-visibility: hidden;

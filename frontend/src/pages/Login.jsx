@@ -6,6 +6,7 @@ import { IconAlert } from '../components/icons';
 import TelegramLinkForm from '../components/TelegramLinkForm';
 import { isTelegramWebApp } from '../utils/telegram';
 import FilmStrips from '../components/FilmStrips';
+import DeptTikToks from '../components/DeptTikToks';
 import '../styles/juz40-font.css';
 import '../styles/login.css';
 
@@ -83,7 +84,10 @@ function BrandPanel() {
       <div className="lg-glow" />
       <FilmStrips />
       <div className="lg-mark"><Juz40Logo height={18} /><span>Media</span></div>
-      <h2 className="lg-title">TikTok <em>жарысы</em></h2>
+      <div className="lg-bottom">
+        <h2 className="lg-title">TikTok <em>жарысы</em></h2>
+        <DeptTikToks />
+      </div>
     </aside>
   );
 }
