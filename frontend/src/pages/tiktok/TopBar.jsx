@@ -40,7 +40,7 @@ export default function TopBar({ tabs, tab, onTab, settings = [], onShare }) {
           </svg>
         </button>
 
-        <a className="tb__brand" href="/tiktok" onClick={(e) => { e.preventDefault(); onTab?.('rating'); }} aria-label="JUZ40 Media — басты бет">
+        <a className="tb__brand" href="/tiktok" onClick={(e) => { e.preventDefault(); onTab?.('home'); }} aria-label="JUZ40 Media — басты бет">
           <MediaLogo height={26} tone="light" className="tb__logo" />
           <MediaLogo height={28} tone="light" icon className="tb__icon" />
         </a>

@@ -4,6 +4,7 @@ import { IconImage } from '../../components/icons';
 import { tiktok, errorText } from '../../services/tiktokApi';
 import { monthLabel, shiftMonth, currentMonth } from '../../utils/tiktok';
 import Overview from './Overview';
+import Dashboard from './Dashboard';
 import TopBar from './TopBar';
 import HeroSummary from './HeroSummary';
 import FilmStrips from '../../components/FilmStrips';
@@ -22,6 +23,7 @@ import '../../styles/juz40-font.css';
 import '../../styles/overview.css';
 
 const TABS = [
+  { key: 'home', label: 'Басты' },
   { key: 'rating', label: 'Рейтинг' },
   { key: 'grading', label: 'Бағалау' },
   { key: 'calendar', label: 'Тұрақтылық' },
@@ -39,7 +41,7 @@ export default function TikTokCompetition() {
   const [params, setParams] = useSearchParams();
   const thisMonth = currentMonth();
   const month = /^\d{4}-\d{2}$/.test(params.get('month') || '') ? params.get('month') : thisMonth;
-  const tab = TABS.some((t) => t.key === params.get('tab')) ? params.get('tab') : 'rating';
+  const tab = TABS.some((t) => t.key === params.get('tab')) ? params.get('tab') : 'home';
 
   const setParam = (key, value) => {
     const next = new URLSearchParams(params);
@@ -57,7 +59,7 @@ function MonthView({ month, thisMonth, tab, setParam }) {
   const [sync, setSync] = useState(null);
   const [syncId, setSyncId] = useState(null);
   const [deptsOpen, setDeptsOpen] = useState(false);
-  const [shareOpen, setShareOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false); // false | true (осы ай) | деректер (басқа ай)
   const [apifyOpen, setApifyOpen] = useState(false);
   const [shareLinkOpen, setShareLinkOpen] = useState(false);
 
@@ -104,7 +106,7 @@ function MonthView({ month, thisMonth, tab, setParam }) {
   // «Тірі» режим: бет көрініп тұрса, минут сайын деректерді тыныш жаңартамыз
   // (жюри ұпайы өзгерсе, жарыс жолы өзі қозғалады).
   useEffect(() => {
-    if (tab !== 'rating') return undefined;
+    if (tab !== 'rating' && tab !== 'home') return undefined;
     const t = setInterval(() => { if (!document.hidden) reload(); }, LIVE_MS);
     return () => clearInterval(t);
   }, [tab, reload]);
@@ -212,6 +214,7 @@ function MonthView({ month, thisMonth, tab, setParam }) {
           </section>
         ) : (
           <>
+            {tab === 'home' && <Dashboard data={data} month={month} onTab={(k) => setParam('tab', k)} onImage={(d) => setShareOpen(d)} />}
             {tab === 'rating' && <Overview data={data} month={month} />}
             {tab === 'grading' && <Grading data={data} month={month} onSaved={reload} />}
             {tab === 'calendar' && <PostingCalendar data={data} />}
@@ -220,7 +223,7 @@ function MonthView({ month, thisMonth, tab, setParam }) {
           </>
         )}
 
-        {shareOpen && data && <ShareImageDialog data={data} onClose={() => setShareOpen(false)} />}
+        {shareOpen && data && <ShareImageDialog data={shareOpen === true ? data : shareOpen} onClose={() => setShareOpen(false)} />}
 
         {shareLinkOpen && <ShareLinkDialog onClose={() => setShareLinkOpen(false)} />}
 
