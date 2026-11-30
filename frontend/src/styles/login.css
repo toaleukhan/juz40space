@@ -68,40 +68,7 @@
 .lg-mark span { font-size: 18px; }
 
 
-/* ── Кино пленкалары ──
-   Ұяшық + аралық = 140px = 4 × 35px тесік: -50% жылжығанда тесіктер де,
-   кадрлар да дәл орнына түседі (айналым «секірмейді»).
-   Тек .lg-film__track жылжиды (translate3d, GPU қабаты). Тесіктер — сол
-   track-тың фоны (жүздеген бөлек элемент емес), сондықтан бірге жылжиды. */
-.lg-films { position: absolute; inset: 0; }
-.lg-film { --h: 268px; --cell: 128px; --gap: 12px; --speed: 46s;
-  position: absolute; left: -80px; right: -80px; height: var(--h); overflow: hidden; contain: paint;
-  background: #0b0d10; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .6); }
-.lg-film--a { top: 12%; transform: rotate(-8deg); z-index: 2; }
-.lg-film--b { top: 45%; transform: rotate(5deg); --speed: 58s; }
-.lg-film__track { position: absolute; top: 0; bottom: 0; left: 0; display: flex; width: max-content; padding: 24px 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='24'%3E%3Crect x='9' y='7' width='17' height='11' rx='3' fill='%230d3b45'/%3E%3C/svg%3E") repeat-x left top / 35px 24px, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='35' height='24'%3E%3Crect x='9' y='7' width='17' height='11' rx='3' fill='%230d3b45'/%3E%3C/svg%3E") repeat-x left bottom / 35px 24px;
-  will-change: transform; transform: translate3d(0, 0, 0); backface-visibility: hidden;
-  animation: lg-run var(--speed) linear infinite; }
-.lg-film--b .lg-film__track { animation-direction: reverse; }
-.lg-film:hover .lg-film__track { animation-play-state: paused; }
-@keyframes lg-run { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
-
-.lg-cell { position: relative; flex: 0 0 auto; display: block; width: var(--cell); margin-right: var(--gap); height: 100%; border-radius: 6px; overflow: hidden;
-  background: linear-gradient(160deg, var(--a), var(--b)); color: #fff; text-decoration: none; transition: box-shadow .3s; }
-.lg-cell img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.lg-cell::after { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(rgba(0, 0, 0, .35), transparent 22%, transparent 52%, rgba(0, 0, 0, .66)); pointer-events: none; }
-.lg-cell__video { position: absolute; left: -12%; top: -9%; width: 124%; height: 118%; border: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease; }
-.lg-cell.is-live .lg-cell__video { opacity: 1; }
-.lg-cell.is-live { box-shadow: inset 0 0 0 3px #5eead4; }
-.lg-cell__play { position: absolute; left: 50%; top: 44%; z-index: 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .28); transform: translate(-50%, -50%); transition: opacity .3s; }
-.lg-cell__play::before { content: ''; margin-left: 3px; border-left: 11px solid #fff; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
-.lg-cell.is-live .lg-cell__play { opacity: 0; }
-.lg-cell small { position: absolute; left: 10px; right: 8px; bottom: 30px; z-index: 2; font-size: 11px; color: rgba(255, 255, 255, .88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lg-cell b { position: absolute; left: 10px; bottom: 9px; z-index: 2; font-size: 17px; font-weight: 700; }
-.lg-cell.is-empty { opacity: .55; }
 .lg-title, .lg-mark { z-index: 4; }
 .lg-title { text-shadow: 0 6px 24px rgba(0, 0, 0, .35); }
 
-@media (max-height: 760px) { .lg-film { --h: 228px; --cell: 93px; } } /* 93+12 = 105 = 3 × 35px */
-@media (prefers-reduced-motion: reduce) { .lg-box, .lg-film__track { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lg-box { animation: none; } }

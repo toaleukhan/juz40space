@@ -5,6 +5,8 @@ import { tiktok, errorText } from '../../services/tiktokApi';
 import { monthLabel, shiftMonth, currentMonth } from '../../utils/tiktok';
 import Overview from './Overview';
 import TopBar from './TopBar';
+import HeroSummary from './HeroSummary';
+import FilmStrips from '../../components/FilmStrips';
 import { AvatarContext } from './avatarContext';
 import Grading from './Grading';
 import PostingCalendar from './PostingCalendar';
@@ -122,11 +124,22 @@ function MonthView({ month, thisMonth, tab, setParam }) {
   const avatars = useMemo(() => Object.fromEntries((data?.departments || [])
     .filter((d) => d.avatarVersion).map((d) => [d.id, d.avatarVersion])), [data]);
   const last = data?.lastSync;
+  // Шапкадағы пленка: әр бөлімнің ең көп қаралған видеосы, сосын жалпы топ
+  const filmVideos = useMemo(() => {
+    if (!data) return [];
+    const name = Object.fromEntries(data.departments.map((d) => [d.id, d.name]));
+    const own = data.videos.filter((v) => !v.isTeam).sort((x, y) => y.views - x.views);
+    const seen = new Set();
+    const best = own.filter((v) => (seen.has(v.departmentId) ? false : seen.add(v.departmentId)));
+    const rest = own.filter((v) => !best.includes(v));
+    return [...best, ...rest].slice(0, 24).sort((x, y) => y.views - x.views)
+      .map((v) => ({ id: v.id, department: name[v.departmentId] || v.username, views: v.views, url: v.url, hasCover: v.hasCover }));
+  }, [data]);
   const noDepts = data && data.departments.filter((d) => !d.isTeamAccount).length === 0;
 
   return (
     <AvatarContext.Provider value={avatars}>
-    <div className="tt-page">
+    <div className="tt-page tt-page--hero">
       <TopBar
         tabs={data && !noDepts ? TABS : null}
         tab={tab}
@@ -137,7 +150,8 @@ function MonthView({ month, thisMonth, tab, setParam }) {
           { label: 'Apify токені', hint: 'Деректерді тарту лимиті', onClick: () => setApifyOpen(true) },
         ]}
       />
-      <main className="qz tt">
+      <section className="qz tt tt-hero">
+        <div className="tt-hero__inner">
         <div className="qz-head">
           <div>
             <div className="tt-eyebrow">Media · бөлімдер арасындағы жарыс</div>
@@ -159,7 +173,13 @@ function MonthView({ month, thisMonth, tab, setParam }) {
             </button>
           </div>
         </div>
-
+          {tab === 'rating' && data && !noDepts && data.leaderboard.length > 0 && <HeroSummary data={data} />}
+        </div>
+        {data && !noDepts && filmVideos.length > 0 && (
+          <FilmStrips videos={filmVideos} single playable={false} className="th-film" />
+        )}
+      </section>
+      <main className="qz tt">
         {busy && (
           <div className="tt-status" role="status">
             <span className="tt-dot tt-dot--busy" />Жиналуда… TikTok-тан видеолар тартылып жатыр, әдетте 1–5 минут.
