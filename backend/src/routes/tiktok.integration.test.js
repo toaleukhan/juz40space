@@ -168,6 +168,7 @@ describe.skipIf(!isLocal)('TikTok жарысы — бөлім, синхрон, �
     expect((await realFetch(`${base}/api/tiktok/public/report/${t2}`)).status).toBe(200);
 
     // Мұқаба толтыру фонда Apify-ды шақырады — сынақта сыртқа шықпасын
+    const pageCover = vi.spyOn(apify, 'coverFromPage').mockResolvedValue(null);
     const backfill = vi.spyOn(apify, 'startPostsRun').mockRejectedValue(new Error('offline'));
     // Кіру беті: топ-3 видео авторизациясыз, тек ашық өрістер
     vi.useFakeTimers({ now: new Date('2026-09-20T10:00:00Z'), toFake: ['Date'] });
@@ -187,7 +188,11 @@ describe.skipIf(!isLocal)('TikTok жарысы — бөлім, синхрон, �
     expect(more.length).toBeGreaterThanOrEqual(list.length);
     expect(more.length).toBeLessThanOrEqual(16);
     expect(one).toHaveLength(1);
-    expect(backfill).toHaveBeenCalledTimes(1); // 30 минуттық үзіліс — қайта шақырмайды
+    await new Promise((r) => setTimeout(r, 50));
+    expect(pageCover).toHaveBeenCalled(); // алдымен TikTok бетінен
+    expect(backfill).toHaveBeenCalledTimes(1); // беттен шықпағанын Apify-дан; 10 минуттық үзіліс — қайта шақырмайды
+    const status = await (await realFetch(`${base}/api/tiktok/public/covers-status`)).json();
+    expect(status.lastBackfill).toMatchObject({ tried: expect.any(Number), viaPage: 0 });
     // Видеосы бар әр бөлім пленкада бар
     expect(new Set(more.map((x) => x.department))).toEqual(new Set(['Физика', 'Математика']));
 
