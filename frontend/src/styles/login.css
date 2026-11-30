@@ -84,3 +84,22 @@ a.lg-phone:hover { transform: rotate(var(--r)) translateY(-8px) scale(1.02); }
   .lg-left { min-height: 100vh; }
 }
 @media (prefers-reduced-motion: reduce) { .lg-box, .lg-phone { animation: none; } a.lg-phone:hover { transform: rotate(var(--r)); } }
+
+/* Видео (TikTok ендіру плеері) — мұқабаның үстінде, ойнай бастағанда ғана көрінеді.
+   Плеердің өз жиегі мен түймелері телефон шегінен шығып, кесіліп тұрады. */
+.lg-video { position: absolute; left: -9%; top: -8%; width: 118%; height: 116%; border: 0; pointer-events: none; opacity: 0; transition: opacity .6s ease; background: transparent; }
+.lg-phone.is-playing .lg-video { opacity: 1; }
+.lg-phone.is-playing .lg-play { opacity: 0; }
+.lg-play { transition: opacity .3s; }
+.lg-phone::after { z-index: 0; }
+.lg-phone small, .lg-phone b, .lg-rank, .lg-play { z-index: 2; }
+
+/* Логотип: үлкен «Z» толық көрінеді (телефондардың артында), бұрышта белгі */
+.lg-bigz { right: auto; bottom: auto; left: 50%; top: 50%; width: min(560px, 62%); transform: translate(-50%, -46%); color: rgba(255, 255, 255, .045); }
+.lg-mark { position: absolute; top: 34px; right: 40px; z-index: 3; display: flex; align-items: center; gap: 8px; color: #fff; opacity: .9; }
+.lg-mark span { font-size: 18px; }
+
+/* TikTok плеерінің жоғарғы жазуы (автор, белгі) — жұмсақ көлеңкемен жасырылады */
+.lg-phone::before { content: ''; position: absolute; inset: 0 0 auto; height: 22%; z-index: 1; background: linear-gradient(rgba(7, 31, 37, .85), transparent); opacity: 0; transition: opacity .6s; pointer-events: none; }
+.lg-phone.is-playing::before { opacity: 1; }
+.lg-phone::after { z-index: 1; }

@@ -1,0 +1,146 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useParams, useSearchParams } from 'react-router-dom';
+import api from '../../services/api';
+import Juz40Logo from '../../components/Juz40Logo';
+import { monthLabel, shiftMonth, currentMonth, fmtCompact, fmtInt, fmtDateTime } from '../../utils/tiktok';
+import { deptColor } from '../../utils/deptColor';
+import DeptAvatar from './DeptAvatar';
+import { AvatarContext, coverUrl } from './avatarContext';
+import '../../styles/juz40-font.css';
+import '../../styles/overview.css';
+import '../../styles/report.css';
+
+// TikTok жарысының ашық есебі: /r/:token. Логинсіз, тек TikTok-та ашық
+// сандар — видео, қаралым, жариялау күндері, видеолардың сілтемелері.
+// Ұпай мен жюри бағасы мұнда жоқ. /r/:token#username — бірден сол бөлім.
+export default function PublicReport() {
+  const { token } = useParams();
+  const [params, setParams] = useSearchParams();
+  const thisMonth = currentMonth();
+  const month = /^\d{4}-\d{2}$/.test(params.get('month') || '') ? params.get('month') : thisMonth;
+  // Жауап қай ай/токенге тиесілі екенін сақтаймыз — ай ауысқанда ескісі көрінбейді
+  const key = `${token}|${month}`;
+  const [result, setResult] = useState({ key: null, data: null, error: '' });
+  const data = result.key === key ? result.data : null;
+  const error = result.key === key ? result.error : '';
+  const [open, setOpen] = useState(() => decodeURIComponent((window.location.hash || '').slice(1)) || null);
+  const [copied, setCopied] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    fetch(`${api.defaults.baseURL}/tiktok/public/report/${encodeURIComponent(token)}?month=${month}`)
+      .then(async (r) => {
+        const body = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(body.error || 'Есепті ашу мүмкін болмады');
+        return body;
+      })
+      .then((d) => alive && setResult({ key, data: d, error: '' }))
+      .catch((e) => alive && setResult({ key, data: null, error: e.message }));
+    return () => { alive = false; };
+  }, [key, token, month]);
+
+  // Сілтемеде #бөлім болса — сол картаға жылжимыз
+  useEffect(() => {
+    if (!data || !open) return;
+    const el = document.getElementById(`d-${open}`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [data, open]);
+
+  const avatars = useMemo(() => Object.fromEntries((data?.departments || [])
+    .filter((d) => d.avatarVersion).map((d) => [d.id, d.avatarVersion])), [data]);
+
+  const toggle = (username) => {
+    const next = open === username ? null : username;
+    setOpen(next);
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${next ? `#${next}` : ''}`);
+  };
+
+  const copyLink = async (username) => {
+    const url = `${window.location.origin}${window.location.pathname}${window.location.search}#${username}`;
+    try { await navigator.clipboard.writeText(url); } catch { /* көшіру мүмкін болмаса — үнсіз */ }
+    setCopied(username);
+    setTimeout(() => setCopied((c) => (c === username ? null : c)), 1600);
+  };
+
+  const setMonth = (m) => {
+    const next = new URLSearchParams(params);
+    next.set('month', m);
+    setParams(next, { replace: true });
+  };
+
+  return (
+    <AvatarContext.Provider value={avatars}>
+      <div className="tt-page rp">
+        <header className="rp-top">
+          <div className="rp-brand"><Juz40Logo height={20} /><span>Media</span></div>
+          <div className="tt-month rp-month" aria-label="Ай">
+            <button type="button" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Алдыңғы ай">‹</button>
+            <span>{monthLabel(month)}</span>
+            <button type="button" onClick={() => setMonth(shiftMonth(month, 1))} disabled={month >= thisMonth} aria-label="Келесі ай">›</button>
+          </div>
+        </header>
+
+        <main className="rp-main">
+          <h1>TikTok жарысы</h1>
+
+          {error ? (
+            <div className="rp-empty">{error}</div>
+          ) : !data ? (
+            <div className="ov sk" aria-busy="true"><div className="sk-block" style={{ height: 110 }} /><div className="sk-block" style={{ height: 420 }} /></div>
+          ) : (
+            <>
+              <dl className="rp-totals">
+                <div><dt>Видео</dt><dd>{fmtInt(data.totals.videos)}</dd></div>
+                <div><dt>Қаралым</dt><dd>{fmtCompact(data.totals.views)}</dd></div>
+                <div><dt>Бөлім</dt><dd>{data.departments.length}</dd></div>
+                <div><dt>{data.isCurrent ? 'Өткен жұмыс күні' : 'Жұмыс күні'}</dt><dd>{data.workdays}</dd></div>
+              </dl>
+
+              <ul className="rp-list">
+                {data.departments.map((d) => {
+                  const isOpen = open === d.username;
+                  return (
+                    <li key={d.id} id={`d-${d.username}`} className={`rp-dept ${isOpen ? 'is-open' : ''}`} style={{ '--c': deptColor(d.id) }}>
+                      <button type="button" className="rp-dept__row" onClick={() => toggle(d.username)} aria-expanded={isOpen}>
+                        <DeptAvatar id={d.id} name={d.name} size={40} />
+                        <span className="rp-dept__name"><b>{d.name}</b><small>@{d.username}</small></span>
+                        <span className="rp-stat"><b>{d.videoCount}</b><small>видео</small></span>
+                        <span className="rp-stat"><b>{fmtCompact(d.totalViews)}</b><small>қаралым</small></span>
+                        <span className="rp-stat rp-stat--hide"><b>{fmtCompact(d.avgViews)}</b><small>орташа</small></span>
+                        <span className="rp-stat rp-stat--hide"><b>{d.postedWorkdays}/{d.totalWorkdays}</b><small>күн</small></span>
+                        <span className="rp-chev" aria-hidden="true">›</span>
+                      </button>
+                      {isOpen && (
+                        <div className="rp-videos">
+                          <div className="rp-videos__bar">
+                            <span>{d.videoCount ? `${d.videoCount} видео, жаңасынан бастап` : 'Бұл айда видео жоқ'}</span>
+                            <button type="button" className="rp-copy" onClick={() => copyLink(d.username)}>
+                              {copied === d.username ? 'Көшірілді ✓' : 'Бөлімнің сілтемесін көшіру'}
+                            </button>
+                          </div>
+                          {d.videos.length > 0 && (
+                            <div className="rp-grid">
+                              {d.videos.map((v, i) => (
+                                <a key={v.id} className="rp-vid" href={v.url} target="_blank" rel="noreferrer"
+                                  style={{ '--t2': i % 2 ? '#111827' : '#f59e0b' }} title={fmtDateTime(v.postedAt)}>
+                                  {v.hasCover && <img src={coverUrl(v.id)} alt="" loading="lazy" decoding="async" />}
+                                  <svg className="rp-vid__play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+                                  <span className="rp-vid__date">{fmtDateTime(v.postedAt).split(',')[0]}</span>
+                                  <span className="rp-vid__views">{fmtCompact(v.views)}</span>
+                                </a>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+        </main>
+      </div>
+    </AvatarContext.Provider>
+  );
+}

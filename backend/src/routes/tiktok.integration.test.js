@@ -135,6 +135,27 @@ describe.skipIf(!isLocal)('TikTok жарысы — бөлім, синхрон, �
     expect(cov.headers.get('content-type')).toBe('image/jpeg');
     expect((await realFetch(`${base}/api/tiktok/covers/nope`)).status).toBe(404);
 
+    // Бөлісу сілтемесі: токен тек media-ға, есеп логинсіз, ұпайсыз
+    expect((await realFetch(`${base}/api/tiktok/share`)).status).toBe(401);
+    const { token: t1 } = (await api('GET', '/api/tiktok/share', { token: media })).body;
+    expect(t1).toMatch(/^[A-Za-z0-9_-]{20,}$/);
+    expect((await api('GET', '/api/tiktok/share', { token: media })).body.token).toBe(t1);
+    expect((await realFetch(`${base}/api/tiktok/public/report/wrong-token`)).status).toBe(404);
+    const rep = await realFetch(`${base}/api/tiktok/public/report/${t1}?month=2026-09`);
+    expect(rep.status).toBe(200);
+    const report = await rep.json();
+    expect(report.month).toBe('2026-09');
+    expect(report.totals.videos).toBeGreaterThan(0);
+    const fizRep = report.departments.find((d) => d.username === 'juz40_fiz');
+    expect(fizRep).toMatchObject({ videoCount: 2, postedWorkdays: 2 });
+    expect(fizRep.videos[0]).toHaveProperty('url');
+    const raw = JSON.stringify(report);
+    for (const secret of ['jury', 'total"', 'override', 'creativity', 'place']) expect(raw).not.toContain(secret);
+    const { token: t2 } = (await api('POST', '/api/tiktok/share/rotate', { token: media })).body;
+    expect(t2).not.toBe(t1);
+    expect((await realFetch(`${base}/api/tiktok/public/report/${t1}`)).status).toBe(404);
+    expect((await realFetch(`${base}/api/tiktok/public/report/${t2}`)).status).toBe(200);
+
     // Кіру беті: топ-3 видео авторизациясыз, тек ашық өрістер
     vi.useFakeTimers({ now: new Date('2026-09-20T10:00:00Z'), toFake: ['Date'] });
     const top = await realFetch(`${base}/api/tiktok/public/top-videos`);

@@ -13,6 +13,7 @@ import VideosTable from './VideosTable';
 import DepartmentsDialog from './DepartmentsDialog';
 import ShareImageDialog from './ShareImageDialog';
 import ApifyDialog from './ApifyDialog';
+import ShareLinkDialog from './ShareLinkDialog';
 import '../../styles/quiz.css';
 import '../../styles/tiktok.css';
 import '../../styles/juz40-font.css';
@@ -56,6 +57,7 @@ function MonthView({ month, thisMonth, tab, setParam }) {
   const [deptsOpen, setDeptsOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [apifyOpen, setApifyOpen] = useState(false);
+  const [shareLinkOpen, setShareLinkOpen] = useState(false);
 
   const reload = useCallback(() => tiktok.overview(month)
     .then((d) => { setData(d); setError(''); return d; })
@@ -131,6 +133,7 @@ function MonthView({ month, thisMonth, tab, setParam }) {
         onTab={(k) => setParam('tab', k)}
         settings={[
           { label: 'Бөлімдер', hint: 'TikTok аккаунттары мен хештегтер', onClick: () => setDeptsOpen(true) },
+          { label: 'Бөлісу сілтемесі', hint: 'Жюри мен бөлімдерге — логинсіз', onClick: () => setShareLinkOpen(true) },
           { label: 'Apify токені', hint: 'Деректерді тарту лимиті', onClick: () => setApifyOpen(true) },
         ]}
       />
@@ -198,6 +201,8 @@ function MonthView({ month, thisMonth, tab, setParam }) {
         )}
 
         {shareOpen && data && <ShareImageDialog data={data} onClose={() => setShareOpen(false)} />}
+
+        {shareLinkOpen && <ShareLinkDialog onClose={() => setShareLinkOpen(false)} />}
 
         {apifyOpen && <ApifyDialog onClose={() => setApifyOpen(false)} onSaved={() => setError('')} />}
 

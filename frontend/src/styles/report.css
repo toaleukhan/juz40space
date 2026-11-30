@@ -1,0 +1,54 @@
+/* ═══ TikTok жарысының ашық есебі (/r/:token) ═══ */
+.rp { color: var(--pg-text); }
+.rp-top { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1100px; margin: 0 auto; padding: 18px clamp(16px, 3vw, 32px); background: color-mix(in srgb, var(--pg-bg) 90%, transparent); backdrop-filter: blur(10px); }
+.rp-brand { display: flex; align-items: center; gap: 8px; color: var(--pg-ink); }
+.rp-brand span { font-size: 18px; }
+.rp .tt-month { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 10px; background: var(--pg-card); border: 1px solid var(--pg-line); }
+.rp .tt-month span { min-width: 130px; text-align: center; font-size: 14px; font-weight: 600; color: var(--pg-ink); }
+.rp .tt-month button { width: 32px; height: 32px; border: 0; border-radius: 8px; background: none; color: var(--pg-muted); cursor: pointer; font-size: 16px; }
+.rp .tt-month button:hover:not(:disabled) { background: var(--pg-bg); color: var(--pg-ink); }
+.rp .tt-month button:disabled { opacity: .3; cursor: default; }
+.rp-main { max-width: 1100px; margin: 0 auto; padding: 8px clamp(16px, 3vw, 32px) 64px; }
+.rp-main h1 { margin: 6px 0 18px; font-size: clamp(28px, 4vw, 40px); font-weight: 700; letter-spacing: -.025em; color: var(--pg-ink); }
+.rp-empty { padding: 48px 20px; border-radius: 16px; background: var(--pg-card); border: 1px solid var(--pg-line); text-align: center; color: var(--pg-muted); }
+
+.rp-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 18px; border-radius: 16px; overflow: hidden; background: var(--pg-card); border: 1px solid var(--pg-line); box-shadow: var(--pg-shadow); }
+.rp-totals div { padding: 16px 20px; }
+.rp-totals div + div { border-left: 1px solid var(--pg-line); }
+.rp-totals dt { font-size: 13px; color: var(--pg-muted); }
+.rp-totals dd { margin: 4px 0 0; font-size: 28px; font-weight: 700; color: var(--pg-ink); letter-spacing: -.02em; }
+
+.rp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.rp-dept { scroll-margin-top: 84px; border-radius: 16px; background: var(--pg-card); border: 1px solid var(--pg-line); box-shadow: var(--pg-shadow); overflow: hidden; transition: border-color .2s; }
+.rp-dept.is-open { border-color: color-mix(in srgb, var(--c) 40%, var(--pg-line)); }
+.rp-dept__row { display: grid; grid-template-columns: 40px minmax(140px, 1fr) repeat(4, 96px) 16px; align-items: center; gap: 16px; width: 100%; padding: 14px 18px; border: 0; background: none; cursor: pointer; text-align: left; font: inherit; color: inherit; }
+.rp-dept__row:hover { background: var(--pg-bg); }
+.rp-dept__name b { display: block; font-size: 16px; font-weight: 600; color: var(--pg-ink); }
+.rp-dept__name small { font-size: 12.5px; color: var(--pg-faint); }
+.rp-stat { text-align: right; }
+.rp-stat b { display: block; font-size: 18px; font-weight: 700; color: var(--pg-ink); font-variant-numeric: tabular-nums; }
+.rp-stat small { font-size: 12px; color: var(--pg-muted); }
+.rp-chev { color: var(--pg-faint); font-size: 20px; transition: transform .2s; }
+.rp-dept.is-open .rp-chev { transform: rotate(90deg); }
+
+.rp-videos { padding: 4px 18px 18px; animation: tb-in .18s ease-out; }
+.rp-videos__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 0 14px; border-top: 1px solid var(--pg-line-2); font-size: 13px; color: var(--pg-muted); }
+.rp-copy { padding: 7px 12px; border-radius: 9px; border: 1px solid var(--pg-line); background: var(--pg-card); color: var(--pg-ink); font: 500 13px var(--pg-font); cursor: pointer; }
+.rp-copy:hover { border-color: var(--c); color: var(--c); }
+.rp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.rp-vid { position: relative; display: block; aspect-ratio: 9 / 14; border-radius: 12px; overflow: hidden; background: linear-gradient(160deg, var(--c), var(--t2)); color: #fff; text-decoration: none; transition: transform .2s; }
+.rp-vid:hover { transform: translateY(-3px); }
+.rp-vid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rp-vid::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.25), transparent 30%, transparent 55%, rgba(0,0,0,.62)); }
+.rp-vid__play { position: absolute; left: 50%; top: 45%; z-index: 1; width: 28px; height: 28px; transform: translate(-50%, -50%); color: rgba(255,255,255,.85); }
+.rp-vid__date { position: absolute; left: 8px; top: 7px; z-index: 1; font-size: 11px; font-weight: 500; color: rgba(255,255,255,.9); }
+.rp-vid__views { position: absolute; left: 8px; bottom: 7px; z-index: 1; font-size: 14px; font-weight: 700; }
+
+@media (max-width: 760px) {
+  .rp-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rp-totals div:nth-child(3) { border-left: 0; }
+  .rp-totals div:nth-child(n+3) { border-top: 1px solid var(--pg-line); }
+  .rp-dept__row { grid-template-columns: 40px minmax(0, 1fr) 64px 70px 14px; gap: 10px; padding: 12px 14px; }
+  .rp-stat--hide { display: none; }
+  .rp-videos { padding: 4px 14px 14px; }
+}

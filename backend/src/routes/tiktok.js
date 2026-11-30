@@ -13,6 +13,7 @@
 //   PUT    /api/tiktok/apify {token}            жаңа токен (алдымен Apify-да тексеріледі)
 //   DELETE /api/tiktok/apify                    сайттағы токенді өшіру (Railway-дегіге қайту)
 
+const crypto = require('crypto');
 const express = require('express');
 const router = express.Router();
 const auth = require('../middleware/auth');
@@ -107,7 +108,75 @@ router.get('/public/top-videos', asyncRoute(async (req, res) => {
   res.json(rows.map((r) => ({ id: r.id, department: r.department, views: Number(r.views), url: r.url, hasCover: r.has_cover })));
 }));
 
+// ── Бөлісу сілтемесі (жюри мен бөлімдерге) ──
+// Құпия токен app_settings-те; сілтемені білетін адам логинсіз ашады.
+// Беттегі мәлімет — тек TikTok-та ашық сандар: видео, қаралым, жариялау
+// күндері. Ұпай, жюри бағасы, түзетулер мұнда ЖОҚ.
+const SHARE_KEY = 'tiktok_share_token';
+const newShareToken = () => crypto.randomBytes(18).toString('base64url');
+async function shareToken() {
+  const { rows } = await pool.query('SELECT value FROM app_settings WHERE key = $1', [SHARE_KEY]);
+  return rows[0]?.value || null;
+}
+const sameToken = (a, b) => {
+  const x = Buffer.from(String(a || '')); const y = Buffer.from(String(b || ''));
+  return x.length === y.length && x.length > 0 && crypto.timingSafeEqual(x, y);
+};
+
+router.get('/public/report/:token', asyncRoute(async (req, res) => {
+  const stored = await shareToken();
+  if (!stored || !sameToken(req.params.token, stored)) return res.status(404).json({ error: 'Сілтеме жарамсыз немесе ескірген' });
+  const month = S.isMonth(req.query.month) ? String(req.query.month) : S.currentMonth();
+  const window = S.scoringWindow(month);
+  const { depts, videos } = await loadMonth(month);
+  const competing = depts.filter((d) => !d.is_team_account && d.active)
+    .map((d) => ({ id: d.id, name: d.name, username: d.username, teamTag: d.team_tag }));
+  const board = S.buildLeaderboard({ departments: competing, videos, window });
+  const byDept = {};
+  videos.filter((v) => !v.isTeam).forEach((v) => { (byDept[v.departmentId] ||= []).push(v); });
+  const avatar = Object.fromEntries(depts.map((d) => [d.id, deptOut(d).avatarVersion]));
+  const departments = board.map((r) => ({
+    id: r.departmentId, name: r.name, username: r.username, avatarVersion: avatar[r.departmentId] || null,
+    videoCount: r.videoCount, totalViews: r.totalViews, avgViews: r.avgViews,
+    postedWorkdays: r.postedWorkdays, totalWorkdays: r.totalWorkdays,
+    videos: (byDept[r.departmentId] || []).sort((a, b) => (a.postedAt < b.postedAt ? 1 : -1)).map((v) => ({
+      id: v.id, postedAt: v.postedAt, views: v.views, likes: v.likes, comments: v.comments, shares: v.shares,
+      url: v.url, hasCover: v.hasCover,
+    })),
+  })).sort((a, b) => b.totalViews - a.totalViews || a.name.localeCompare(b.name));
+  res.set('Cache-Control', 'private, max-age=60');
+  res.set('X-Robots-Tag', 'noindex');
+  res.json({
+    month, isCurrent: window.isCurrent, workdays: window.workdays.length,
+    totals: { videos: departments.reduce((a, d) => a + d.videoCount, 0), views: departments.reduce((a, d) => a + d.totalViews, 0) },
+    departments,
+  });
+}));
+
 router.use(auth, requireMedia);
+
+router.get('/share', asyncRoute(async (req, res) => {
+  let token = await shareToken();
+  if (!token) {
+    token = newShareToken();
+    await pool.query(
+      `INSERT INTO app_settings (key, value, updated_by, updated_at) VALUES ($1,$2,$3,NOW())
+       ON CONFLICT (key) DO NOTHING`, [SHARE_KEY, token, req.user.id]
+    );
+    token = await shareToken();
+  }
+  res.json({ token });
+}));
+
+router.post('/share/rotate', asyncRoute(async (req, res) => {
+  const token = newShareToken();
+  await pool.query(
+    `INSERT INTO app_settings (key, value, updated_by, updated_at) VALUES ($1,$2,$3,NOW())
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_at = NOW()`,
+    [SHARE_KEY, token, req.user.id]
+  );
+  res.json({ token });
+}));
 
 /* ───────────── Бөлімдер ───────────── */
 
@@ -304,7 +373,7 @@ async function ingest(sync, datasetId, pinnedDatasetId = null) {
       if (v?.avatar && byUser.has(v.username) && !avatars.has(v.username)) avatars.set(v.username, v.avatar);
       if (!v || seen.has(v.id) || !byUser.has(v.username) || v.postDay < start || v.postDay > end) continue;
       seen.add(v.id);
-      if (v.cover) covers.push({ id: v.id, departmentId: byUser.get(v.username), postedAt: v.postedAt, url: v.cover });
+      if (v.cover) covers.push({ id: v.id, departmentId: byUser.get(v.username), postedAt: v.postedAt, views: v.views, url: v.cover });
       await client.query(
         `INSERT INTO tiktok_videos (id, department_id, username, posted_at, post_day, views, likes, comments, shares,
            duration_sec, music_original, music_name, caption, hashtags, mentions, url, fetched_at)
@@ -332,17 +401,23 @@ async function ingest(sync, datasetId, pinnedDatasetId = null) {
   await saveCovers(covers);
 }
 
-// Әр бөлімнің ең соңғы COVERS_PER_DEPT видеосының мұқабасын сақтаймыз
-// (бұрын сақталғанын қайта жүктемейміз). Жүктелмесе — карта мұқабасыз шығады.
+// Мұқабаларды сақтаймыз: әр бөлімнің ең соңғы COVERS_PER_DEPT видеосы
+// (шағын карта үшін) + айдың ең көп қаралған COVERS_TOP видеосы (кіру
+// бетіндегі топ-3 үшін). Бұрын сақталғанын қайта жүктемейміз; жүктелмесе —
+// мұқабасыз шығады. TikTok сілтемелерінің мерзімі бітетіндіктен, тек
+// синхрон кезінде (сілтеме жаңа кезде) жүктейміз.
 const COVERS_PER_DEPT = 3;
+const COVERS_TOP = 10;
 async function saveCovers(covers) {
   const byDept = new Map();
   for (const c of covers) {
     if (!byDept.has(c.departmentId)) byDept.set(c.departmentId, []);
     byDept.get(c.departmentId).push(c);
   }
-  const pick = [...byDept.values()].flatMap((list) => list
+  const latest = [...byDept.values()].flatMap((list) => [...list]
     .sort((a, b) => (a.postedAt < b.postedAt ? 1 : -1)).slice(0, COVERS_PER_DEPT));
+  const top = [...covers].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, COVERS_TOP);
+  const pick = [...new Map([...latest, ...top].map((c) => [c.id, c])).values()];
   if (!pick.length) return;
   const { rows: have } = await pool.query('SELECT id FROM tiktok_videos WHERE id = ANY($1) AND cover IS NOT NULL', [pick.map((c) => c.id)]);
   const done = new Set(have.map((r) => r.id));

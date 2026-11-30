@@ -395,3 +395,4 @@
 .lv-notes li.is-bad::before { background: #ef4444; }
 @media (max-width: 900px), (hover: none) { .lv-card-pos { display: none; } }
 @media (prefers-reduced-motion: reduce) { .lv-live::after { animation: none; } .lv-bdg:hover { transform: none; } }
+.tt-page .qz.tt .tt-share-rotate { margin-top: 12px; color: var(--pg-muted); }
