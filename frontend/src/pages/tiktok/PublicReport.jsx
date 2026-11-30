@@ -5,6 +5,7 @@ import Juz40Logo from '../../components/Juz40Logo';
 import { monthLabel, shiftMonth, currentMonth, fmtCompact, fmtInt, fmtDateTime } from '../../utils/tiktok';
 import { deptColor } from '../../utils/deptColor';
 import DeptAvatar from './DeptAvatar';
+import FilmStrips from '../../components/FilmStrips';
 import { AvatarContext, coverUrl } from './avatarContext';
 import '../../styles/juz40-font.css';
 import '../../styles/overview.css';
@@ -46,6 +47,18 @@ export default function PublicReport() {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [data, open]);
 
+  // Пленка: әр бөлімнің ең көп қаралған видеосы, сосын жалпы топ (ең көбі 24)
+  const filmVideos = useMemo(() => {
+    if (!data) return [];
+    const all = data.departments.flatMap((d) => d.videos.map((v) => ({ ...v, department: d.name, deptId: d.id })))
+      .sort((a, b) => b.views - a.views);
+    const seen = new Set();
+    const best = all.filter((v) => (seen.has(v.deptId) ? false : seen.add(v.deptId)));
+    const rest = all.filter((v) => !best.includes(v));
+    return [...best, ...rest].slice(0, 24).sort((a, b) => b.views - a.views);
+  }, [data]);
+  const maxViews = useMemo(() => Math.max(1, ...(data?.departments || []).map((d) => d.totalViews)), [data]);
+
   const avatars = useMemo(() => Object.fromEntries((data?.departments || [])
     .filter((d) => d.avatarVersion).map((d) => [d.id, d.avatarVersion])), [data]);
 
@@ -71,34 +84,37 @@ export default function PublicReport() {
   return (
     <AvatarContext.Provider value={avatars}>
       <div className="tt-page rp">
-        <header className="rp-top">
-          <div className="rp-brand"><Juz40Logo height={20} /><span>Media</span></div>
-          <div className="tt-month rp-month" aria-label="Ай">
-            <button type="button" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Алдыңғы ай">‹</button>
-            <span>{monthLabel(month)}</span>
-            <button type="button" onClick={() => setMonth(shiftMonth(month, 1))} disabled={month >= thisMonth} aria-label="Келесі ай">›</button>
-          </div>
-        </header>
-
-        <main className="rp-main">
-          <h1>TikTok жарысы{data?.finished ? <span className="rp-final">Қорытынды</span> : null}</h1>
-
-          {error ? (
-            <div className="rp-empty">{error}</div>
-          ) : !data ? (
-            <div className="ov sk" aria-busy="true"><div className="sk-block" style={{ height: 110 }} /><div className="sk-block" style={{ height: 420 }} /></div>
-          ) : (
-            <>
-              {!data.finished && (
-                <div className="rp-note">Ұпайлар мен орындар ай біткен соң осы бетте ашылады.</div>
-              )}
+        <section className="rp-hero">
+          <header className="rp-top">
+            <div className="rp-brand"><Juz40Logo height={20} /><span>Media</span></div>
+            <div className="tt-month rp-month" aria-label="Ай">
+              <button type="button" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Алдыңғы ай">‹</button>
+              <span>{monthLabel(month)}</span>
+              <button type="button" onClick={() => setMonth(shiftMonth(month, 1))} disabled={month >= thisMonth} aria-label="Келесі ай">›</button>
+            </div>
+          </header>
+          <div className="rp-hero__inner">
+            <h1>TikTok <em>жарысы</em>{data?.finished ? <span className="rp-final">Қорытынды</span> : null}</h1>
+            {data && !data.finished && <p className="rp-note">Ұпайлар мен орындар ай біткен соң ашылады</p>}
+            {data && (
               <dl className="rp-totals">
                 <div><dt>Видео</dt><dd>{fmtInt(data.totals.videos)}</dd></div>
                 <div><dt>Қаралым</dt><dd>{fmtCompact(data.totals.views)}</dd></div>
                 <div><dt>Бөлім</dt><dd>{data.departments.length}</dd></div>
                 <div><dt>{data.isCurrent ? 'Өткен жұмыс күні' : 'Жұмыс күні'}</dt><dd>{data.workdays}</dd></div>
               </dl>
+            )}
+          </div>
+          {filmVideos.length > 0 && <FilmStrips videos={filmVideos} single playable={false} className="th-film rp-film" />}
+        </section>
 
+        <main className="rp-main">
+          {error ? (
+            <div className="rp-empty">{error}</div>
+          ) : !data ? (
+            <div className="ov sk" aria-busy="true"><div className="sk-block" style={{ height: 420 }} /></div>
+          ) : (
+            <>
               <ul className="rp-list">
                 {data.departments.map((d) => {
                   const isOpen = open === d.username;
@@ -107,7 +123,10 @@ export default function PublicReport() {
                       <button type="button" className={`rp-dept__row ${d.result ? 'has-result' : ''}`} onClick={() => toggle(d.username)} aria-expanded={isOpen}>
                         {d.result && <span className={`rp-place ${d.result.place <= 3 ? `is-${d.result.place}` : ''}`}>{d.result.place}</span>}
                         <DeptAvatar id={d.id} name={d.name} size={40} />
-                        <span className="rp-dept__name"><b>{d.name}</b><small>@{d.username}</small></span>
+                        <span className="rp-dept__name">
+                          <b>{d.name}</b><small>@{d.username}</small>
+                          <span className="rp-share" title={`Қаралым: ${fmtInt(d.totalViews)}`}><i style={{ width: `${(d.totalViews / maxViews) * 100}%` }} /></span>
+                        </span>
                         <span className="rp-stat"><b>{d.videoCount}</b><small>видео</small></span>
                         <span className="rp-stat"><b>{fmtCompact(d.totalViews)}</b><small>қаралым</small></span>
                         <span className="rp-stat rp-stat--hide"><b>{fmtCompact(d.avgViews)}</b><small>орташа</small></span>
