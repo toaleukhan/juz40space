@@ -82,18 +82,19 @@ router.get('/covers/:id', asyncRoute(async (req, res) => {
   res.send(c.cover);
 }));
 
-// Кіру бетіне: айдың ең көп қаралған 3 видеосы (бөлім видеолары ғана).
+// Кіру бетіне: айдың ең көп қаралған видеолары (?limit=, әдепкі 3, ең көбі 16).
 // Авторизациясыз — тек TikTok-та ашық тұрған мәлімет: бөлім атауы,
 // қаралым, сілтеме, мұқабаның бар-жоғы. Ұпай, жюри т.б. мұнда жоқ.
 // Осы айда видео болмаса — өткен айдікі.
 router.get('/public/top-videos', asyncRoute(async (req, res) => {
+  const limit = Math.min(16, Math.max(1, Number(req.query.limit) || 3));
   const pickTop = async (month) => {
     const { start, end } = S.monthRange(month);
     const { rows } = await pool.query(
       `SELECT v.id, v.views, v.url, d.name AS department, (v.cover IS NOT NULL) AS has_cover
        FROM tiktok_videos v JOIN tiktok_departments d ON d.id = v.department_id
        WHERE v.post_day BETWEEN $1 AND $2 AND d.active AND NOT d.is_team_account
-       ORDER BY v.views DESC LIMIT 3`, [start, end]
+       ORDER BY v.views DESC LIMIT $3`, [start, end, limit]
     );
     return rows;
   };

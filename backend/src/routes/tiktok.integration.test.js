@@ -167,6 +167,13 @@ describe.skipIf(!isLocal)('TikTok жарысы — бөлім, синхрон, �
     expect(list[0]).toEqual({ id: expect.any(String), department: expect.any(String), views: expect.any(Number), url: expect.any(String), hasCover: expect.any(Boolean) });
     expect(list.map((x) => x.department)).not.toContain('Juz40_team');
     expect(list.map((x) => x.views)).toEqual([...list.map((x) => x.views)].sort((a, b) => b - a));
+    vi.useFakeTimers({ now: new Date('2026-09-20T10:00:00Z'), toFake: ['Date'] });
+    const more = await (await realFetch(`${base}/api/tiktok/public/top-videos?limit=99`)).json();
+    const one = await (await realFetch(`${base}/api/tiktok/public/top-videos?limit=1`)).json();
+    vi.useRealTimers();
+    expect(more.length).toBeGreaterThanOrEqual(list.length);
+    expect(more.length).toBeLessThanOrEqual(16);
+    expect(one).toHaveLength(1);
 
     const score = await api('PUT', '/api/tiktok/scores/2026-09/2', { token: media, body: { creativity: 8, ethics: 10, bonus: '', stabilityOverride: 7.5 } });
     expect(score.status).toBe(200);
