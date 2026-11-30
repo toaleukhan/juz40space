@@ -287,6 +287,18 @@ describe('TikTok авасы', () => {
     await apify.downloadImage('https://x/d', { fetchImpl: async (u, o) => { sent = o.headers; return res('image/png', [1]); } });
     expect(sent.Referer).toBe('https://www.tiktok.com/');
   });
+
+  it('TikTok бетінен мұқаба: алдымен шағын zoomCover 480', async () => {
+    const html = (extra) => ({ ok: true, text: async () => `<script>{"cover":"https:\\u002F\\u002Fcdn.x\\u002Fbig.jpg",${extra}}</script>` });
+    const small = await apify.coverFromPage('https://www.tiktok.com/@a/video/1', {
+      fetchImpl: async () => html('"zoomCover":{"240":"https:\\u002F\\u002Fcdn.x\\u002F240.jpg","480":"https:\\u002F\\u002Fcdn.x\\u002F480.jpeg?a=1\\u0026b=2"}'),
+    });
+    expect(small).toBe('https://cdn.x/480.jpeg?a=1&b=2');
+    const big = await apify.coverFromPage('https://www.tiktok.com/@a/video/1', { fetchImpl: async () => html('"x":1') });
+    expect(big).toBe('https://cdn.x/big.jpg');
+    expect(await apify.coverFromPage('https://evil.example/video/1', { fetchImpl: async () => html('') })).toBeNull();
+    expect(await apify.coverFromPage('https://www.tiktok.com/@a/video/1', { fetchImpl: async () => ({ ok: false, status: 403 }) })).toBeNull();
+  });
 });
 
 describe('Apify токені мен аккаунт', () => {

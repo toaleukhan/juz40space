@@ -206,8 +206,31 @@ async function downloadImage(url, { fetchImpl = fetch, timeoutMs = 10000, tries 
   return null;
 }
 let lastImageError = null;
+
+// TikTok видео бетінің HTML-інен мұқаба сілтемесін алу (Apify-сыз). Алдымен
+// шағын тік нұсқа (zoomCover 480 → ~270×480, ~20 КБ), болмаса толық cover.
+const unescapeJson = (x) => x.replace(/\\u002F/g, '/').replace(/\\u0026/g, '&').replace(/\\\//g, '/');
+async function coverFromPage(videoUrl, { fetchImpl = fetch, timeoutMs = 15000 } = {}) {
+  if (!/^https:\/\/(www\.)?tiktok\.com\//i.test(String(videoUrl || ''))) return null;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetchImpl(videoUrl, { signal: ctrl.signal, headers: { ...CDN_HEADERS, Accept: 'text/html', 'Accept-Language': 'en-US,en;q=0.9' } });
+    if (!res.ok) { lastImageError = `page HTTP ${res.status}`; return null; }
+    const html = await res.text();
+    const zoom = html.match(/"zoomCover":\{[^}]*?"480":"([^"]+)"/);
+    const cover = zoom || html.match(/"cover":"(https:[^"]+)"/) || html.match(/"originCover":"(https:[^"]+)"/);
+    if (!cover) { lastImageError = html.length < 20000 ? 'page: блок/капча' : 'page: cover жоқ'; return null; }
+    return unescapeJson(cover[1]);
+  } catch (err) {
+    lastImageError = err.name === 'AbortError' ? 'page timeout' : `page ${err.message}`;
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 const imageError = () => lastImageError;
 
 const downloadAvatar = (url, opts) => downloadImage(url, opts);
 
-module.exports = { ApifyError, downloadAvatar, downloadImage, imageError, sniffImage, startPostsRun, setTokenSource, accountInfo, MAX_PER_PROFILE, buildInput, buildPinnedInput, startRun, startPinnedRun, getRun, fetchItems, normalizeItem };
+module.exports = { ApifyError, downloadAvatar, downloadImage, imageError, sniffImage, startPostsRun, coverFromPage, setTokenSource, accountInfo, MAX_PER_PROFILE, buildInput, buildPinnedInput, startRun, startPinnedRun, getRun, fetchItems, normalizeItem };
