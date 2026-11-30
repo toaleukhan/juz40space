@@ -81,6 +81,32 @@ router.get('/covers/:id', asyncRoute(async (req, res) => {
   res.send(c.cover);
 }));
 
+// Кіру бетіне: айдың ең көп қаралған 3 видеосы (бөлім видеолары ғана).
+// Авторизациясыз — тек TikTok-та ашық тұрған мәлімет: бөлім атауы,
+// қаралым, сілтеме, мұқабаның бар-жоғы. Ұпай, жюри т.б. мұнда жоқ.
+// Осы айда видео болмаса — өткен айдікі.
+router.get('/public/top-videos', asyncRoute(async (req, res) => {
+  const pickTop = async (month) => {
+    const { start, end } = S.monthRange(month);
+    const { rows } = await pool.query(
+      `SELECT v.id, v.views, v.url, d.name AS department, (v.cover IS NOT NULL) AS has_cover
+       FROM tiktok_videos v JOIN tiktok_departments d ON d.id = v.department_id
+       WHERE v.post_day BETWEEN $1 AND $2 AND d.active AND NOT d.is_team_account
+       ORDER BY v.views DESC LIMIT 3`, [start, end]
+    );
+    return rows;
+  };
+  const month = S.currentMonth();
+  let rows = await pickTop(month);
+  if (!rows.length) {
+    const [y, m] = month.split('-').map(Number);
+    const prev = new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7);
+    rows = await pickTop(prev);
+  }
+  res.set('Cache-Control', 'public, max-age=300');
+  res.json(rows.map((r) => ({ id: r.id, department: r.department, views: Number(r.views), url: r.url, hasCover: r.has_cover })));
+}));
+
 router.use(auth, requireMedia);
 
 /* ───────────── Бөлімдер ───────────── */
