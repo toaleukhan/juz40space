@@ -110,6 +110,7 @@ router.get('/public/top-videos', asyncRoute(async (req, res) => {
     const prev = new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7);
     rows = await pickTop(prev);
   }
+  backfillCovers(rows).catch(() => {}); // фонда, жауапты күтпейміз
   res.set('Cache-Control', 'public, max-age=300');
   res.json(rows.map((r) => ({ id: r.id, department: r.department, views: Number(r.views), url: r.url, hasCover: r.has_cover })));
 }));
@@ -134,10 +135,15 @@ router.get('/public/report/:token', asyncRoute(async (req, res) => {
   if (!stored || !sameToken(req.params.token, stored)) return res.status(404).json({ error: 'Сілтеме жарамсыз немесе ескірген' });
   const month = S.isMonth(req.query.month) ? String(req.query.month) : S.currentMonth();
   const window = S.scoringWindow(month);
-  const { depts, videos } = await loadMonth(month);
+  const { depts, videos, jury, overrides } = await loadMonth(month);
   const competing = depts.filter((d) => !d.is_team_account && d.active)
     .map((d) => ({ id: d.id, name: d.name, username: d.username, teamTag: d.team_tag }));
-  const board = S.buildLeaderboard({ departments: competing, videos, window });
+  // Ай біткенше бағалар жабық: тек ашық сандар. Ай біткен соң — қорытынды
+  // рейтинг (орын, ұпай, құрамы) те көрінеді.
+  const finished = !window.isCurrent && window.effectiveEnd >= window.end;
+  const board = finished
+    ? S.buildLeaderboard({ departments: competing, videos, jury, overrides, window })
+    : S.buildLeaderboard({ departments: competing, videos, window });
   const byDept = {};
   videos.filter((v) => !v.isTeam).forEach((v) => { (byDept[v.departmentId] ||= []).push(v); });
   const avatar = Object.fromEntries(depts.map((d) => [d.id, deptOut(d).avatarVersion]));
@@ -145,6 +151,14 @@ router.get('/public/report/:token', asyncRoute(async (req, res) => {
     id: r.departmentId, name: r.name, username: r.username, avatarVersion: avatar[r.departmentId] || null,
     videoCount: r.videoCount, totalViews: r.totalViews, avgViews: r.avgViews,
     postedWorkdays: r.postedWorkdays, totalWorkdays: r.totalWorkdays,
+    ...(finished ? {
+      result: {
+        place: r.place, total: r.total,
+        stability: r.scores.stability, statistics: r.scores.statistics,
+        jury: Math.round(Object.entries(r.jury).reduce((a, [k, x]) => a + (k === 'bonus' ? 0 : Number(x) || 0), 0) * 10) / 10,
+        bonus: Number(r.jury.bonus) || 0,
+      },
+    } : {}),
     videos: (byDept[r.departmentId] || []).sort((a, b) => (a.postedAt < b.postedAt ? 1 : -1)).map((v) => ({
       id: v.id, postedAt: v.postedAt, views: v.views, likes: v.likes, comments: v.comments, shares: v.shares,
       url: v.url, hasCover: v.hasCover,
@@ -152,8 +166,9 @@ router.get('/public/report/:token', asyncRoute(async (req, res) => {
   })).sort((a, b) => b.totalViews - a.totalViews || a.name.localeCompare(b.name));
   res.set('Cache-Control', 'private, max-age=60');
   res.set('X-Robots-Tag', 'noindex');
+  if (finished) departments.sort((a, b) => a.result.place - b.result.place || b.totalViews - a.totalViews);
   res.json({
-    month, isCurrent: window.isCurrent, workdays: window.workdays.length,
+    month, isCurrent: window.isCurrent, finished, workdays: window.workdays.length,
     totals: { videos: departments.reduce((a, d) => a + d.videoCount, 0), views: departments.reduce((a, d) => a + d.totalViews, 0) },
     departments,
   });
@@ -430,12 +445,60 @@ async function saveCovers(covers) {
   if (!pick.length) return;
   const { rows: have } = await pool.query('SELECT id FROM tiktok_videos WHERE id = ANY($1) AND cover IS NOT NULL', [pick.map((c) => c.id)]);
   const done = new Set(have.map((r) => r.id));
-  await Promise.all(pick.filter((c) => !done.has(c.id)).map(async (c) => {
-    const img = await apify.downloadImage(c.url);
-    if (!img) return;
-    await pool.query('UPDATE tiktok_videos SET cover=$1, cover_type=$2 WHERE id=$3', [img.data, img.type, c.id])
-      .catch((err) => console.warn('TikTok: мұқаба сақталмады:', err.message));
-  }));
+  await downloadCovers(pick.filter((c) => !done.has(c.id)));
+}
+
+// Мұқабаларды 4-тен параллель жүктеп сақтайды (CDN-ді бірден 40 сұраныспен
+// тұншықтырмас үшін). Сәтсіздерін себебімен логқа жазады.
+async function downloadCovers(list) {
+  let ok = 0; const failed = [];
+  const queue = [...list];
+  const worker = async () => {
+    while (queue.length) {
+      const c = queue.shift();
+      const img = await apify.downloadImage(c.url);
+      if (!img) { failed.push(apify.imageError()); continue; }
+      try {
+        await pool.query('UPDATE tiktok_videos SET cover=$1, cover_type=$2 WHERE id=$3', [img.data, img.type, c.id]);
+        ok += 1;
+      } catch (err) { failed.push(err.message); }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(4, queue.length) }, worker));
+  if (list.length) console.log(`TikTok мұқабалар: ${ok}/${list.length} сақталды${failed.length ? `; қателер: ${[...new Set(failed)].join(', ')}` : ''}`);
+  return ok;
+}
+
+// Пленкадағы видеолардың мұқабасы жоқ болса — Apify-дан сол видеолардың
+// өзін (postURLs) сұрап, мұқабасын толтырамыз. Фонда, бір уақытта біреу,
+// 30 минутта бір реттен жиі емес. Токен жоқ болса — үнсіз.
+const BACKFILL_COOLDOWN_MS = 30 * 60 * 1000;
+let backfillBusy = false;
+let backfillAt = 0;
+async function backfillCovers(videoRows) {
+  const missing = videoRows.filter((r) => !r.has_cover && r.url).slice(0, 24);
+  if (!missing.length || backfillBusy || Date.now() - backfillAt < BACKFILL_COOLDOWN_MS) return;
+  backfillBusy = true;
+  backfillAt = Date.now();
+  try {
+    let run = await apify.startPostsRun(missing.map((r) => r.url));
+    for (let i = 0; i < 18 && ['READY', 'RUNNING'].includes(run.status); i += 1) {
+      await new Promise((r) => setTimeout(r, 10000));
+      run = { ...run, ...(await apify.getRun(run.runId)) };
+    }
+    if (run.status !== 'SUCCEEDED') { console.warn('TikTok мұқаба толтыру: Apify', run.status); return; }
+    const want = new Set(missing.map((r) => String(r.id)));
+    const found = [];
+    for (const raw of toArray(await apify.fetchItems(run.datasetId))) {
+      const v = apify.normalizeItem(raw);
+      if (v?.cover && want.has(v.id)) found.push({ id: v.id, url: v.cover });
+    }
+    await downloadCovers(found);
+  } catch (err) {
+    console.warn('TikTok мұқаба толтыру сәтсіз:', err.message);
+  } finally {
+    backfillBusy = false;
+  }
 }
 
 // Аваларды жаңарту — синхронның қосымша бөлігі: жүктелмесе, ескісі қалады.

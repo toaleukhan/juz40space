@@ -6,7 +6,7 @@ import Juz40Logo from '../../components/Juz40Logo';
 // «капсула». Солда — JUZ40 белгісі, ортада — қойындылар (белсендісінің
 // астында сызық), «Баптаулар» ашылмалы мәзірі, оңда — профиль мәзірі.
 // Тар экранда қойындылар бургер-мәзірге жиналады.
-export default function TopBar({ tabs, tab, onTab, settings = [] }) {
+export default function TopBar({ tabs, tab, onTab, settings = [], onShare }) {
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem('user') || '{}');
   const name = user.fullName || user.username || '';
@@ -74,6 +74,14 @@ export default function TopBar({ tabs, tab, onTab, settings = [] }) {
         )}
 
         <div className="tb__right">
+          {onShare && (
+            <button type="button" className="tb__share" onClick={onShare}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <rect x="4" y="10" width="16" height="11" rx="2.5" /><path d="M8 10V7a4 4 0 0 1 8 0v3" />
+              </svg>
+              Бөлісу
+            </button>
+          )}
           <div className="tb__dd">
             <button type="button" className="tb__avatar" aria-haspopup="menu" aria-expanded={open === 'profile'} aria-label="Профиль" onClick={() => toggle('profile')}>
               {(name.trim()[0] || 'M').toUpperCase()}

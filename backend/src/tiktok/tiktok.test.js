@@ -277,6 +277,15 @@ describe('TikTok авасы', () => {
     expect(await apify.downloadAvatar('https://x/a', { fetchImpl: async () => res('text/html', [1]) })).toBeNull();
     expect(await apify.downloadAvatar('https://x/a', { fetchImpl: async () => res('image/png', [1], false) })).toBeNull();
     expect(await apify.downloadAvatar('https://x/a', { fetchImpl: async () => { throw new Error('net'); } })).toBeNull();
+    // content-type дұрыс болмаса — байттардан анықтайды
+    const jpeg = [0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0, 1];
+    const sniffed = await apify.downloadImage('https://x/c', { fetchImpl: async () => res('application/octet-stream', jpeg) });
+    expect(sniffed.type).toBe('image/jpeg');
+    expect(await apify.downloadImage('https://x/c', { fetchImpl: async () => res('application/octet-stream', [60, 104, 116, 109, 108, 62, 0, 0, 0, 0, 0, 0]) })).toBeNull();
+    // CDN-ге referer мен user-agent жібереді
+    let sent;
+    await apify.downloadImage('https://x/d', { fetchImpl: async (u, o) => { sent = o.headers; return res('image/png', [1]); } });
+    expect(sent.Referer).toBe('https://www.tiktok.com/');
   });
 });
 

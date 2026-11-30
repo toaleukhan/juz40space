@@ -81,7 +81,7 @@ export default function PublicReport() {
         </header>
 
         <main className="rp-main">
-          <h1>TikTok жарысы</h1>
+          <h1>TikTok жарысы{data?.finished ? <span className="rp-final">Қорытынды</span> : null}</h1>
 
           {error ? (
             <div className="rp-empty">{error}</div>
@@ -89,6 +89,9 @@ export default function PublicReport() {
             <div className="ov sk" aria-busy="true"><div className="sk-block" style={{ height: 110 }} /><div className="sk-block" style={{ height: 420 }} /></div>
           ) : (
             <>
+              {!data.finished && (
+                <div className="rp-note">Ұпайлар мен орындар ай біткен соң осы бетте ашылады.</div>
+              )}
               <dl className="rp-totals">
                 <div><dt>Видео</dt><dd>{fmtInt(data.totals.videos)}</dd></div>
                 <div><dt>Қаралым</dt><dd>{fmtCompact(data.totals.views)}</dd></div>
@@ -101,17 +104,27 @@ export default function PublicReport() {
                   const isOpen = open === d.username;
                   return (
                     <li key={d.id} id={`d-${d.username}`} className={`rp-dept ${isOpen ? 'is-open' : ''}`} style={{ '--c': deptColor(d.id) }}>
-                      <button type="button" className="rp-dept__row" onClick={() => toggle(d.username)} aria-expanded={isOpen}>
+                      <button type="button" className={`rp-dept__row ${d.result ? 'has-result' : ''}`} onClick={() => toggle(d.username)} aria-expanded={isOpen}>
+                        {d.result && <span className={`rp-place ${d.result.place <= 3 ? `is-${d.result.place}` : ''}`}>{d.result.place}</span>}
                         <DeptAvatar id={d.id} name={d.name} size={40} />
                         <span className="rp-dept__name"><b>{d.name}</b><small>@{d.username}</small></span>
                         <span className="rp-stat"><b>{d.videoCount}</b><small>видео</small></span>
                         <span className="rp-stat"><b>{fmtCompact(d.totalViews)}</b><small>қаралым</small></span>
                         <span className="rp-stat rp-stat--hide"><b>{fmtCompact(d.avgViews)}</b><small>орташа</small></span>
                         <span className="rp-stat rp-stat--hide"><b>{d.postedWorkdays}/{d.totalWorkdays}</b><small>күн</small></span>
+                        {d.result && <span className="rp-stat rp-score"><b>{d.result.total.toFixed(1)}</b><small>ұпай</small></span>}
                         <span className="rp-chev" aria-hidden="true">›</span>
                       </button>
                       {isOpen && (
                         <div className="rp-videos">
+                          {d.result && (
+                            <div className="rp-parts">
+                              <span>Тұрақтылық <b>{d.result.stability.toFixed(1)}</b></span>
+                              <span>Статистика <b>{d.result.statistics.toFixed(1)}</b></span>
+                              <span>Жюри <b>{d.result.jury.toFixed(1)}</b></span>
+                              {d.result.bonus > 0 && <span>Бонус <b>+{d.result.bonus.toFixed(1)}</b></span>}
+                            </div>
+                          )}
                           <div className="rp-videos__bar">
                             <span>{d.videoCount ? `${d.videoCount} видео, жаңасынан бастап` : 'Бұл айда видео жоқ'}</span>
                             <button type="button" className="rp-copy" onClick={() => copyLink(d.username)}>
