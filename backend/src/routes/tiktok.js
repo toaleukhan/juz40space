@@ -82,21 +82,26 @@ router.get('/covers/:id', asyncRoute(async (req, res) => {
   res.send(c.cover);
 }));
 
-// Кіру бетіне: айдың ең көп қаралған видеолары (?limit=, әдепкі 3, ең көбі 16).
+// Кіру бетіне: айдың видеолары (?limit=, әдепкі 3, ең көбі 24).
 // Авторизациясыз — тек TikTok-та ашық тұрған мәлімет: бөлім атауы,
 // қаралым, сілтеме, мұқабаның бар-жоғы. Ұпай, жюри т.б. мұнда жоқ.
 // Осы айда видео болмаса — өткен айдікі.
 router.get('/public/top-videos', asyncRoute(async (req, res) => {
-  const limit = Math.min(16, Math.max(1, Number(req.query.limit) || 3));
+  const limit = Math.min(24, Math.max(1, Number(req.query.limit) || 3));
+  // Алдымен әр бөлімнің ең көп қаралған бір видеосы (барлық бөлім көрінсін),
+  // сосын қалған орынды жалпы қаралым бойынша толтырамыз.
   const pickTop = async (month) => {
     const { start, end } = S.monthRange(month);
     const { rows } = await pool.query(
-      `SELECT v.id, v.views, v.url, d.name AS department, (v.cover IS NOT NULL) AS has_cover
+      `SELECT v.id, v.views, v.url, d.name AS department, (v.cover IS NOT NULL) AS has_cover,
+              row_number() OVER (PARTITION BY v.department_id ORDER BY v.views DESC) AS rn
        FROM tiktok_videos v JOIN tiktok_departments d ON d.id = v.department_id
-       WHERE v.post_day BETWEEN $1 AND $2 AND d.active AND NOT d.is_team_account
-       ORDER BY v.views DESC LIMIT $3`, [start, end, limit]
+       WHERE v.post_day BETWEEN $1 AND $2 AND d.active AND NOT d.is_team_account`, [start, end]
     );
-    return rows;
+    const byViews = (a, b) => Number(b.views) - Number(a.views);
+    const best = rows.filter((r) => Number(r.rn) === 1).sort(byViews);
+    const rest = rows.filter((r) => Number(r.rn) > 1).sort(byViews);
+    return [...best, ...rest].slice(0, limit).sort(byViews);
   };
   const month = S.currentMonth();
   let rows = await pickTop(month);
@@ -403,12 +408,12 @@ async function ingest(sync, datasetId, pinnedDatasetId = null) {
 }
 
 // Мұқабаларды сақтаймыз: әр бөлімнің ең соңғы COVERS_PER_DEPT видеосы
-// (шағын карта үшін) + айдың ең көп қаралған COVERS_TOP видеосы (кіру
-// бетіндегі топ-3 үшін). Бұрын сақталғанын қайта жүктемейміз; жүктелмесе —
+// (шағын карта үшін) + әр бөлімнің ең көп қаралған видеосы + айдың ең көп
+// қаралған COVERS_TOP видеосы (кіру бетіндегі пленка үшін). Бұрын сақталғанын қайта жүктемейміз; жүктелмесе —
 // мұқабасыз шығады. TikTok сілтемелерінің мерзімі бітетіндіктен, тек
 // синхрон кезінде (сілтеме жаңа кезде) жүктейміз.
 const COVERS_PER_DEPT = 3;
-const COVERS_TOP = 10;
+const COVERS_TOP = 24; // кіру бетіндегі пленкадағы видеолар саны
 async function saveCovers(covers) {
   const byDept = new Map();
   for (const c of covers) {
@@ -417,8 +422,11 @@ async function saveCovers(covers) {
   }
   const latest = [...byDept.values()].flatMap((list) => [...list]
     .sort((a, b) => (a.postedAt < b.postedAt ? 1 : -1)).slice(0, COVERS_PER_DEPT));
-  const top = [...covers].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, COVERS_TOP);
-  const pick = [...new Map([...latest, ...top].map((c) => [c.id, c])).values()];
+  const byViews = (a, b) => (b.views || 0) - (a.views || 0);
+  // Пленкадағыдай: әр бөлімнің ең көп қаралған видеосы + жалпы топ
+  const bestPerDept = [...byDept.values()].map((list) => [...list].sort(byViews)[0]);
+  const top = [...covers].sort(byViews).slice(0, COVERS_TOP);
+  const pick = [...new Map([...latest, ...bestPerDept, ...top].map((c) => [c.id, c])).values()];
   if (!pick.length) return;
   const { rows: have } = await pool.query('SELECT id FROM tiktok_videos WHERE id = ANY($1) AND cover IS NOT NULL', [pick.map((c) => c.id)]);
   const done = new Set(have.map((r) => r.id));

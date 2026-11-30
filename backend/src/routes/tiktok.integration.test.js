@@ -174,6 +174,8 @@ describe.skipIf(!isLocal)('TikTok жарысы — бөлім, синхрон, �
     expect(more.length).toBeGreaterThanOrEqual(list.length);
     expect(more.length).toBeLessThanOrEqual(16);
     expect(one).toHaveLength(1);
+    // Видеосы бар әр бөлім пленкада бар
+    expect(new Set(more.map((x) => x.department))).toEqual(new Set(['Физика', 'Математика']));
 
     const score = await api('PUT', '/api/tiktok/scores/2026-09/2', { token: media, body: { creativity: 8, ethics: 10, bonus: '', stabilityOverride: 7.5 } });
     expect(score.status).toBe(200);

@@ -14,7 +14,7 @@ const PLAYER_PARAMS = new URLSearchParams({
   rel: '0', native_context_menu: '0', closed_caption: '0',
 }).toString();
 const MIN_PER_STRIP = 7; // пленка панельден қысқа болмас үшін
-const PRELOAD_PX = 240; // ортаға осынша жақындағанда плеерді алдын ала жүктейміз
+const PRELOAD_PX = 220; // ортаға осынша жақындағанда плеерді алдын ала жүктейміз
 const ACTIVE_PX = 90; // осы аймақта — «ортада», ойнайды
 const GRADIENTS = [
   ['#0d9488', '#fde68a'], ['#ea580c', '#111827'], ['#2563eb', '#93c5fd'], ['#7c3aed', '#f0abfc'],
@@ -35,14 +35,15 @@ export default function FilmStrips() {
 
   useEffect(() => {
     let alive = true;
-    fetch(`${api.defaults.baseURL}/tiktok/public/top-videos?limit=16`)
+    fetch(`${api.defaults.baseURL}/tiktok/public/top-videos?limit=24`)
       .then((r) => (r.ok ? r.json() : []))
       .then((list) => alive && Array.isArray(list) && setVideos(list))
       .catch(() => {});
     return () => { alive = false; };
   }, []);
 
-  // Жұп орындағылар — жоғарғы пленкаға, тақ — төменгіге (екеуінде де үздіктер болсын)
+  // Жұп орындағылар — жоғарғы пленкаға, тақ — төменгіге (екеуінде де үздіктер болсын).
+  // Сервер әр бөлімнің ең жақсы видеосын міндетті түрде қосады.
   const [top, bottom] = useMemo(() => [
     fill(videos.filter((_, i) => i % 2 === 0), MIN_PER_STRIP),
     fill(videos.filter((_, i) => i % 2 === 1), MIN_PER_STRIP),
@@ -71,8 +72,7 @@ function Strip({ items, className, playable = false, offset = 0 }) {
       const pr = panel.getBoundingClientRect();
       const cx = pr.left + pr.width / 2;
       let best = null; let bestD = Infinity; const pre = [];
-      root.querySelectorAll('[data-k]').forEach((el) => {
-        if (el.dataset.real !== '1') return;
+      root.querySelectorAll('[data-real="1"]').forEach((el) => {
         const r = el.getBoundingClientRect();
         const d = Math.abs(r.left + r.width / 2 - cx);
         if (d < PRELOAD_PX) pre.push(el.dataset.k);
@@ -82,16 +82,13 @@ function Strip({ items, className, playable = false, offset = 0 }) {
       setNear((prev) => (prev.active === active && prev.preload.join() === pre.join() ? prev : { active, preload: pre }));
     };
     tick();
-    const t = setInterval(tick, 250);
+    const t = setInterval(tick, 400);
     return () => clearInterval(t);
   }, [playable, items]);
 
   const loop = [...items, ...items];
-  const holes = Array.from({ length: 90 }, (_, i) => <i key={i} />);
-
   return (
     <div className={`lg-film ${className}`} ref={ref}>
-      <div className="lg-film__holes is-top">{holes}</div>
       <div className="lg-film__track">
         {loop.map((v, i) => {
           const k = `${i}`;
@@ -101,7 +98,6 @@ function Strip({ items, className, playable = false, offset = 0 }) {
           );
         })}
       </div>
-      <div className="lg-film__holes is-bottom">{holes}</div>
     </div>
   );
 }
