@@ -174,6 +174,20 @@ router.get('/public/report/:token', asyncRoute(async (req, res) => {
   });
 }));
 
+// Бөлімдердің TikTok парақшалары (кіру беті мен Google үшін) — тек атауы,
+// @username және TikTok сілтемесі: бәрі TikTok-та ашық.
+router.get('/public/departments', asyncRoute(async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT id, name, username, avatar_updated_at, (avatar IS NOT NULL) AS has_avatar
+     FROM tiktok_departments WHERE active ORDER BY is_team_account DESC, name`
+  );
+  res.set('Cache-Control', 'public, max-age=600');
+  res.json(rows.map((d) => ({
+    id: d.id, name: d.name, username: d.username, url: `https://www.tiktok.com/@${d.username}`,
+    avatarVersion: d.has_avatar && d.avatar_updated_at ? new Date(d.avatar_updated_at).getTime() : null,
+  })));
+}));
+
 // Мұқабалардың жағдайы (тек сандар мен қате түрлері — құпия ештеңе жоқ)
 router.get('/public/covers-status', asyncRoute(async (req, res) => {
   const { start, end } = S.monthRange(S.currentMonth());

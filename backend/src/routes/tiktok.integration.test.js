@@ -191,6 +191,10 @@ describe.skipIf(!isLocal)('TikTok жарысы — бөлім, синхрон, �
     await new Promise((r) => setTimeout(r, 50));
     expect(pageCover).toHaveBeenCalled(); // алдымен TikTok бетінен
     expect(backfill).toHaveBeenCalledTimes(1); // беттен шықпағанын Apify-дан; 10 минуттық үзіліс — қайта шақырмайды
+    // TikTok парақшалары — логинсіз, тек ашық өрістер
+    const pub = await (await realFetch(`${base}/api/tiktok/public/departments`)).json();
+    expect(pub.find((d) => d.username === 'juz40_fiz')).toMatchObject({ name: 'Физика', url: 'https://www.tiktok.com/@juz40_fiz' });
+    expect(Object.keys(pub[0]).sort()).toEqual(['avatarVersion', 'id', 'name', 'url', 'username']);
     const status = await (await realFetch(`${base}/api/tiktok/public/covers-status`)).json();
     expect(status.lastBackfill).toMatchObject({ tried: expect.any(Number), viaPage: 0 });
     // Видеосы бар әр бөлім пленкада бар
