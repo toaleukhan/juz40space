@@ -19,6 +19,9 @@ export const tiktok = {
   saveApifyToken: (token) => api.put('/tiktok/apify', { token }, { timeout: 30000 }).then((r) => r.data),
   removeApifyToken: () => api.delete('/tiktok/apify').then((r) => r.data),
 
+  shareLink: () => api.get('/tiktok/share').then((r) => r.data),
+  rotateShareLink: () => api.post('/tiktok/share/rotate').then((r) => r.data),
+
   // Gemini бір минуттан асуы мүмкін
   analyze: (month) => api.post('/tiktok/analysis', { month }, { timeout: 150000 }).then((r) => r.data),
 };

@@ -16,6 +16,7 @@ import CustDevRounds from './pages/custdev/CustDevRounds';
 import CustDevRound from './pages/custdev/CustDevRound';
 import CustDevSession from './pages/custdev/CustDevSession';
 import TikTokCompetition from './pages/tiktok/TikTokCompetition';
+import PublicReport from './pages/tiktok/PublicReport';
 import ProtectedRoute from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 
@@ -51,6 +52,9 @@ export default function App() {
         {/* ⚡ Тірі викторина (Kahoot үлгісі): құру, жүргізу, нәтиже. Ойыншыға
             аккаунт керек емес — /play PIN арқылы ашық. */}
         <Route path="/play" element={<PlayGame />} />
+
+        {/* 🔗 TikTok жарысының ашық есебі (жюри мен бөлімдерге, құпия сілтеме арқылы) */}
+        <Route path="/r/:token" element={<PublicReport />} />
         <Route path="/quizzes" element={<ProtectedRoute><QuizLibrary /></ProtectedRoute>} />
         <Route path="/quizzes/:id" element={<ProtectedRoute><QuizEditor /></ProtectedRoute>} />
         <Route path="/host/:id" element={<ProtectedRoute><HostGame /></ProtectedRoute>} />
