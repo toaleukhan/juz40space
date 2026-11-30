@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Juz40Logo from '../../components/Juz40Logo';
+import MediaLogo from '../../components/MediaLogo';
 
 // Медиа кабинетінің жоғарғы панелі: беттің үстінде қалқып тұратын ақ
 // «капсула». Солда — JUZ40 белгісі, ортада — қойындылар (белсендісінің
@@ -41,8 +41,8 @@ export default function TopBar({ tabs, tab, onTab, settings = [], onShare }) {
         </button>
 
         <a className="tb__brand" href="/tiktok" onClick={(e) => { e.preventDefault(); onTab?.('rating'); }} aria-label="JUZ40 Media — басты бет">
-          <Juz40Logo height={17} />
-          <span>Media</span>
+          <MediaLogo height={26} tone="light" className="tb__logo" />
+          <MediaLogo height={28} tone="light" icon className="tb__icon" />
         </a>
         </div>
 

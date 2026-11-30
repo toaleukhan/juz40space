@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import Juz40Logo from '../components/Juz40Logo';
+import MediaLogo from '../components/MediaLogo';
 import { IconAlert } from '../components/icons';
 import TelegramLinkForm from '../components/TelegramLinkForm';
 import { isTelegramWebApp } from '../utils/telegram';
@@ -44,7 +44,7 @@ export default function Login() {
     <div className="lg">
       <section className="lg-left">
         <form className="lg-box" onSubmit={handleSubmit}>
-          <div className="lg-brand"><Juz40Logo height={24} /><span>Media</span></div>
+          <div className="lg-brand"><MediaLogo height={30} tone="dark" /></div>
           <h1>Кабинетке кіру</h1>
 
           {error && <div className="lg-error" role="alert"><IconAlert width={15} height={15} />{error}</div>}
@@ -83,7 +83,7 @@ function BrandPanel() {
       <div className="lg-grid" />
       <div className="lg-glow" />
       <FilmStrips />
-      <div className="lg-mark"><Juz40Logo height={18} /><span>Media</span></div>
+      <div className="lg-mark"><MediaLogo height={24} tone="light" /></div>
       <div className="lg-bottom">
         <h2 className="lg-title">TikTok <em>жарысы</em></h2>
         <DeptTikToks />

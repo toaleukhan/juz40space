@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import api from '../../services/api';
-import Juz40Logo from '../../components/Juz40Logo';
+import MediaLogo from '../../components/MediaLogo';
 import { monthLabel, shiftMonth, currentMonth, fmtCompact, fmtInt, fmtDateTime } from '../../utils/tiktok';
 import { deptColor } from '../../utils/deptColor';
 import DeptAvatar from './DeptAvatar';
@@ -86,7 +86,7 @@ export default function PublicReport() {
       <div className="tt-page rp">
         <section className="rp-hero">
           <header className="rp-top">
-            <div className="rp-brand"><Juz40Logo height={20} /><span>Media</span></div>
+            <div className="rp-brand"><MediaLogo height={26} tone="light" /></div>
             <div className="tt-month rp-month" aria-label="Ай">
               <button type="button" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Алдыңғы ай">‹</button>
               <span>{monthLabel(month)}</span>
