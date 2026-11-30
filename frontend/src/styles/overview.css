@@ -495,3 +495,8 @@
 .sh-btn:disabled { opacity: .5; cursor: default; }
 .sh-link-btn { border: 0; background: none; color: #6b7280; font: 500 13px var(--pg-font, system-ui); cursor: pointer; padding: 6px; }
 .sh-link-btn:hover { color: #111827; text-decoration: underline; }
+
+/* Жаңа логотип (JUZ40 Media): кең экранда толық, тар экранда тек белгі */
+.tb__brand .tb__logo { display: block; }
+.tb__brand .tb__icon { display: none; } /* MediaLogo inline display бермейді — көрінісін тек осы CSS басқарады */
+@media (max-width: 760px) { .tb__brand .tb__logo { display: none; } .tb__brand .tb__icon { display: block; } }

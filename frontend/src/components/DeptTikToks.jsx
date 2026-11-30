@@ -27,7 +27,7 @@ export default function DeptTikToks() {
       name: 'JuzMedia',
       alternateName: 'JUZ40 Media',
       url: 'https://www.juz40.space/',
-      logo: 'https://www.juz40.space/favicon.png',
+      logo: 'https://www.juz40.space/icon-512.png',
       sameAs: list.map((d) => d.url),
     });
     document.head.appendChild(el);

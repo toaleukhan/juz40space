@@ -5,6 +5,7 @@
 
 import { monthLabel, fmtCompact } from './tiktok';
 import { LOGO_PATHS, LOGO_VIEWBOX } from './juz40LogoPaths';
+import mediaLogoBlack from '../assets/brand/juz40-media-black.svg';
 
 export const IMG_W = 1080;
 export const IMG_H = 1920;
@@ -136,7 +137,7 @@ function paperGrain(ctx, W, H) {
 
 /* ───────────── сурет ───────────── */
 
-export function drawRanking(ctx, model) {
+export function drawRanking(ctx, model, logo = null) {
   const W = IMG_W;
   const H = IMG_H;
   const PAD = 70;
@@ -147,7 +148,11 @@ export function drawRanking(ctx, model) {
   ctx.textBaseline = 'alphabetic';
 
   // Бас жазу (masthead)
-  drawLogo(ctx, PAD, 72, 90, C.ink);
+  if (logo) {
+    // JUZ40 Media логотипі (брендбук): биіктігі 80, ені пропорциямен
+    const h = 80; const w = h * (512.6 / 76.4); // SVG viewBox пропорциясы
+    ctx.drawImage(logo, PAD, 80, w, h);
+  } else drawLogo(ctx, PAD, 72, 90, C.ink);
   ctx.fillStyle = C.ink; ctx.font = font(500, 32); ctx.textAlign = 'right';
   ctx.fillText('TikTok жарысы', W - PAD, 158);
   ctx.textAlign = 'left';
@@ -270,11 +275,17 @@ export async function renderRankingPng(model, scale = 2) {
   try {
     await Promise.all([400, 500, 700].map((w) => document.fonts?.load(`${w} 40px JUZ40`, 'ҚазанӘіңғүұқөһ1')));
   } catch { /* қаріп жүктелмесе — жүйелік қаріппен салынады */ }
+  const logo = await new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = mediaLogoBlack;
+  });
   const canvas = document.createElement('canvas');
   canvas.width = IMG_W * scale;
   canvas.height = IMG_H * scale;
   const ctx = canvas.getContext('2d');
   ctx.scale(scale, scale);
-  drawRanking(ctx, model);
+  drawRanking(ctx, model, logo);
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
 }
