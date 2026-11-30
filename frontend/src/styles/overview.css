@@ -396,3 +396,69 @@
 @media (max-width: 900px), (hover: none) { .lv-card-pos { display: none; } }
 @media (prefers-reduced-motion: reduce) { .lv-live::after { animation: none; } .lv-bdg:hover { transform: none; } }
 .tt-page .qz.tt .tt-share-rotate { margin-top: 12px; color: var(--pg-muted); }
+
+/* ═══ Қою шапка (C нұсқасы): панель, тақырып, көшбасшы, видео пленкасы ═══ */
+.tt-page--hero { --th-bg: #0d3b45; --th-ink: #ffffff; --th-soft: rgba(255, 255, 255, .66); --th-line: rgba(255, 255, 255, .14); --th-glass: rgba(255, 255, 255, .08); --th-accent: #5eead4; }
+
+/* Жоғарғы панель шапканың үстінде — қою «шыны» */
+.tt-page--hero .tb-wrap { position: sticky; }
+.tt-page--hero .tb { background: rgba(9, 44, 52, .82); border-color: var(--th-line); box-shadow: 0 12px 32px -12px rgba(0, 0, 0, .45); }
+.tt-page--hero .tb__brand, .tt-page--hero .tb__brand span, .tt-page--hero .tb__burger { color: var(--th-ink); }
+.tt-page--hero .tb__nav > button, .tt-page--hero .tb__dd > button:not(.tb__avatar) { color: var(--th-soft); }
+.tt-page--hero .tb__nav > button:hover, .tt-page--hero .tb__dd > button:not(.tb__avatar):hover,
+.tt-page--hero .tb__nav > button.is-on, .tt-page--hero .tb__dd > button[aria-expanded='true'] { color: var(--th-ink); background: var(--th-glass); }
+.tt-page--hero .tb__nav > button.is-on { background: none; }
+.tt-page--hero .tb__nav > button::after { background: var(--th-accent); }
+.tt-page--hero .tb__avatar { background: var(--th-accent); color: var(--th-bg); border-color: rgba(255, 255, 255, .9); }
+
+/* Шапка: панельдің астына дейін созылады */
+.tt-page .qz.tt.tt-hero {
+  position: relative; max-width: none; margin: -84px 0 0; padding: 104px 0 0; overflow: hidden;
+  background: var(--th-bg); color: var(--th-ink);
+}
+.tt-hero::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px); background-size: 48px 48px; }
+.tt-hero::after { content: ''; position: absolute; right: 8%; top: -180px; width: 620px; height: 620px; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(94, 234, 212, .22), transparent); }
+.tt-hero__inner { position: relative; z-index: 1; max-width: 1240px; margin: 0 auto; padding: 8px clamp(16px, 2.6vw, 34px) 26px; }
+.tt-hero .qz-head { margin-bottom: 0; }
+.tt-hero .tt-eyebrow { color: var(--th-soft); }
+.tt-page .qz.tt.tt-hero .qz-title { color: var(--th-ink); }
+.tt-page .qz.tt.tt-hero .qz-btn { background: var(--th-glass); border-color: var(--th-line); color: var(--th-ink); box-shadow: none; }
+.tt-page .qz.tt.tt-hero .qz-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .14); border-color: rgba(255, 255, 255, .24); }
+.tt-page .qz.tt.tt-hero .qz-btn--primary { background: var(--th-accent); border-color: var(--th-accent); color: var(--th-bg); font-weight: 650; }
+.tt-page .qz.tt.tt-hero .qz-btn--primary:hover:not(:disabled) { background: #99f6e4; border-color: #99f6e4; }
+.tt-page .qz.tt.tt-hero .qz-btn:disabled { opacity: .45; }
+.tt-page .qz.tt.tt-hero .tt-month { background: var(--th-glass); border-color: var(--th-line); box-shadow: none; }
+.tt-page .qz.tt.tt-hero .tt-month span, .tt-page .qz.tt.tt-hero .tt-month span svg { color: var(--th-ink); }
+.tt-page .qz.tt.tt-hero .tt-month button { color: var(--th-soft); }
+.tt-page .qz.tt.tt-hero .tt-month button:hover:not(:disabled) { background: rgba(255, 255, 255, .12); color: var(--th-ink); }
+
+/* Көшбасшы жолы */
+.th-lead { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-top: 26px; }
+.th-lead h2 { display: flex; align-items: center; gap: 16px; margin: 0; font-size: clamp(26px, 3vw, 36px); font-weight: 500; letter-spacing: -.02em; color: var(--th-ink); }
+.th-lead h2 b { font-weight: 700; }
+.th-lead h2 em { font-style: normal; color: var(--th-accent); }
+.th-lead .lv-live { border-color: var(--th-bg); }
+.th-lead__side { display: flex; flex-direction: column; gap: 10px; }
+.th-lead dl { display: flex; gap: 30px; margin: 0; }
+.th-lead dt { font-size: 12px; color: var(--th-soft); }
+.th-lead dd { margin: 2px 0 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; color: var(--th-ink); }
+.th-progress { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; font-size: 12px; color: var(--th-soft); }
+.th-progress i { height: 5px; border-radius: 99px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.th-progress b { display: block; height: 100%; border-radius: inherit; background: var(--th-accent); }
+
+/* Шапканың астындағы пленка */
+.lg-film--single.th-film { --h: 172px; --cell: 93px; --speed: 70s; position: relative; left: auto; right: auto; z-index: 1;
+  margin: 0 -40px -26px; transform: rotate(-2deg) translateY(-6px); box-shadow: 0 -10px 40px -20px rgba(0, 0, 0, .5); }
+.th-film .lg-cell small { bottom: 26px; font-size: 10px; }
+.th-film .lg-cell b { bottom: 7px; font-size: 14px; }
+.th-film .lg-cell__play { width: 28px; height: 28px; }
+.th-film .lg-cell__play::before { border-left-width: 9px; border-top-width: 6px; border-bottom-width: 6px; }
+
+/* Шапкадан кейінгі ақшыл бөлік */
+.tt-page--hero > main.qz.tt { padding-top: 30px; }
+@media (max-width: 900px) { .th-lead dl { gap: 18px; } .th-lead dd { font-size: 22px; } }
+
+/* Панель әрқашан жоғарыда: body-дегі overflow-x:hidden «sticky»-ді бұзады,
+   сондықтан fixed; шапка оның астынан басталады (padding-top). */
+.tt-page--hero .tb-wrap { position: fixed; top: 0; left: 0; right: 0; }
+.tt-page .qz.tt.tt-hero { margin-top: 0; }

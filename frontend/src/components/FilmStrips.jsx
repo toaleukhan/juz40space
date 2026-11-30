@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import api from '../services/api';
 import { fmtCompact } from '../utils/tiktok';
+import '../styles/film.css';
 
 // Кіру бетінің оң жағы: айдың ең көп қаралған видеолары екі кино
 // пленкасында қарама-қарсы бағытта жылжиды. Пленка ортасынан өтіп бара
@@ -30,28 +31,35 @@ function fill(list, n) {
   return out.slice(0, Math.max(n, list.length));
 }
 
-export default function FilmStrips() {
-  const [videos, setVideos] = useState([]);
+// videos — берілсе, серверден сұрамаймыз (кабинетте айдың өз видеолары).
+// single — бір ғана пленка; playable — ортадағы видео ойнасын.
+export default function FilmStrips({ videos: given = null, single = false, playable = true, className = '' }) {
+  const [fetched, setFetched] = useState([]);
+  const videos = given || fetched;
 
   useEffect(() => {
+    if (given) return undefined;
     let alive = true;
     fetch(`${api.defaults.baseURL}/tiktok/public/top-videos?limit=24`)
       .then((r) => (r.ok ? r.json() : []))
-      .then((list) => alive && Array.isArray(list) && setVideos(list))
+      .then((list) => alive && Array.isArray(list) && setFetched(list))
       .catch(() => {});
     return () => { alive = false; };
-  }, []);
+  }, [given]);
 
   // Жұп орындағылар — жоғарғы пленкаға, тақ — төменгіге (екеуінде де үздіктер болсын).
   // Сервер әр бөлімнің ең жақсы видеосын міндетті түрде қосады.
-  const [top, bottom] = useMemo(() => [
-    fill(videos.filter((_, i) => i % 2 === 0), MIN_PER_STRIP),
-    fill(videos.filter((_, i) => i % 2 === 1), MIN_PER_STRIP),
-  ], [videos]);
+  const [top, bottom] = useMemo(() => (single
+    ? [fill(videos, MIN_PER_STRIP * 2), []]
+    : [fill(videos.filter((_, i) => i % 2 === 0), MIN_PER_STRIP), fill(videos.filter((_, i) => i % 2 === 1), MIN_PER_STRIP)]
+  ), [videos, single]);
 
+  if (single) {
+    return <Strip items={top} className={`lg-film--single ${className}`} playable={playable} />;
+  }
   return (
-    <div className="lg-films">
-      <Strip items={top} className="lg-film--a" playable />
+    <div className={`lg-films ${className}`}>
+      <Strip items={top} className="lg-film--a" playable={playable} />
       <Strip items={bottom} className="lg-film--b" offset={3} />
     </div>
   );
@@ -67,7 +75,7 @@ function Strip({ items, className, playable = false, offset = 0 }) {
     if (!playable) return undefined;
     const tick = () => {
       const root = ref.current;
-      const panel = root?.closest('.lg-right');
+      const panel = root?.closest('.lg-right') || root;
       if (!root || !panel) return;
       const pr = panel.getBoundingClientRect();
       const cx = pr.left + pr.width / 2;
