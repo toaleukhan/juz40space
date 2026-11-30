@@ -52,3 +52,17 @@
   .rp-stat--hide { display: none; }
   .rp-videos { padding: 4px 14px 14px; }
 }
+
+/* Ай біткен соң — қорытынды рейтинг */
+.rp-final { display: inline-block; margin-left: 12px; padding: 4px 12px; border-radius: 99px; background: #0d3b45; color: #5eead4; font-size: 14px; font-weight: 600; letter-spacing: 0; vertical-align: 8px; }
+.rp-note { margin: 0 0 14px; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, #0d3b45 6%, var(--pg-card)); border: 1px dashed color-mix(in srgb, #0d3b45 25%, var(--pg-line)); font-size: 13.5px; color: var(--pg-text); }
+.rp-dept__row.has-result { grid-template-columns: 34px 40px minmax(140px, 1fr) repeat(5, 90px) 16px; }
+.rp-place { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--pg-line-2); font-weight: 700; color: var(--pg-muted); }
+.rp-place.is-1 { background: #fcd34d; color: #3b2a04; }
+.rp-place.is-2 { background: #e5e7eb; color: #111827; }
+.rp-place.is-3 { background: #f5c9a8; color: #5a2e0e; }
+.rp-score b { color: var(--c); font-size: 20px; }
+.rp-parts { display: flex; gap: 10px; flex-wrap: wrap; padding: 12px 0 4px; border-top: 1px solid var(--pg-line-2); font-size: 13px; color: var(--pg-muted); }
+.rp-parts span { padding: 6px 12px; border-radius: 99px; background: var(--pg-bg); }
+.rp-parts b { margin-left: 4px; color: var(--pg-ink); }
+@media (max-width: 760px) { .rp-dept__row.has-result { grid-template-columns: 28px 40px minmax(0, 1fr) 64px 14px; } .rp-dept__row.has-result .rp-stat:not(.rp-score) { display: none; } }

@@ -144,9 +144,9 @@ function MonthView({ month, thisMonth, tab, setParam }) {
         tabs={data && !noDepts ? TABS : null}
         tab={tab}
         onTab={(k) => setParam('tab', k)}
+        onShare={() => setShareLinkOpen(true)}
         settings={[
           { label: 'Бөлімдер', hint: 'TikTok аккаунттары мен хештегтер', onClick: () => setDeptsOpen(true) },
-          { label: 'Бөлісу сілтемесі', hint: 'Жюри мен бөлімдерге — логинсіз', onClick: () => setShareLinkOpen(true) },
           { label: 'Apify токені', hint: 'Деректерді тарту лимиті', onClick: () => setApifyOpen(true) },
         ]}
       />

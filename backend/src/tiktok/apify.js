@@ -89,6 +89,14 @@ async function startPinnedRun(usernames, deps = {}) {
   return { runId: data.data.id, datasetId: data.data.defaultDatasetId, status: data.data.status };
 }
 
+// Нақты видеолардың мәліметін (мұқабасын) алу — мұқабасы жоқ видеоларды толтыру үшін
+async function startPostsRun(urls, deps = {}) {
+  const data = await call(`/acts/${ACTOR}/runs?waitForFinish=60`, {
+    method: 'POST', body: { postURLs: urls, resultsPerPage: 1, shouldDownloadVideos: false, shouldDownloadCovers: false }, ...deps,
+  });
+  return { runId: data.data.id, datasetId: data.data.defaultDatasetId, status: data.data.status };
+}
+
 async function getRun(runId, deps = {}) {
   const data = await call(`/actor-runs/${encodeURIComponent(runId)}`, deps);
   return { status: data.data.status, datasetId: data.data.defaultDatasetId };
@@ -150,26 +158,56 @@ function normalizeItem(it) {
 // Профиль суретін жүктеу. TikTok CDN сілтемелерінің мерзімі бірнеше күнде
 // бітеді және басқа сайттан тікелей ашуға жиі тыйым салынады, сондықтан
 // суреттің өзін базаға сақтаймыз. Тек https және тек сурет, 1 МБ-тан аз.
-const AVATAR_MAX_BYTES = 1024 * 1024;
-async function downloadImage(url, { fetchImpl = fetch, timeoutMs = 8000 } = {}) {
-  if (!/^https:\/\//i.test(String(url || ''))) return null;
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-  try {
-    const res = await fetchImpl(url, { signal: ctrl.signal });
-    if (!res.ok) return null;
-    const type = String(res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-    if (!/^image\/(jpeg|png|webp|gif|avif|heic)$/.test(type)) return null;
-    const buf = Buffer.from(await res.arrayBuffer());
-    if (!buf.length || buf.length > AVATAR_MAX_BYTES) return null;
-    return { type, data: buf };
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
+const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
+const IMAGE_TYPES = /^image\/(jpeg|png|webp|gif|avif|heic|heif)$/;
+// TikTok CDN кейде content-type-ты дұрыс бермейді (application/octet-stream,
+// binary/...) — сондай кезде файлдың алғашқы байттарынан анықтаймыз.
+function sniffImage(buf) {
+  if (buf.length < 12) return null;
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
+  if (buf.slice(0, 4).toString('hex') === '89504e47') return 'image/png';
+  if (buf.slice(0, 4).toString() === 'RIFF' && buf.slice(8, 12).toString() === 'WEBP') return 'image/webp';
+  if (buf.slice(0, 4).toString() === 'GIF8') return 'image/gif';
+  const brand = buf.slice(4, 12).toString();
+  if (/^ftyp(heic|heix|mif1|avif)/.test(brand)) return brand.includes('avif') ? 'image/avif' : 'image/heic';
+  return null;
 }
+// TikTok CDN referer/user-agent-сыз сұранысты кейде қайтарады (403)
+const CDN_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36',
+  Referer: 'https://www.tiktok.com/',
+  Accept: 'image/avif,image/webp,image/jpeg,image/png,image/*;q=0.8',
+};
+async function downloadImage(url, { fetchImpl = fetch, timeoutMs = 10000, tries = 2 } = {}) {
+  if (!/^https:\/\//i.test(String(url || ''))) return null;
+  for (let attempt = 1; attempt <= tries; attempt += 1) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetchImpl(url, { signal: ctrl.signal, headers: CDN_HEADERS });
+      if (!res.ok) {
+        lastImageError = `HTTP ${res.status}`;
+        if (res.status >= 500 && attempt < tries) continue;
+        return null;
+      }
+      const header = String(res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (!buf.length || buf.length > AVATAR_MAX_BYTES) { lastImageError = `size ${buf.length}`; return null; }
+      const type = IMAGE_TYPES.test(header) ? header : sniffImage(buf);
+      if (!type) { lastImageError = `type ${header || '?'}`; return null; }
+      return { type, data: buf };
+    } catch (err) {
+      lastImageError = err.name === 'AbortError' ? 'timeout' : err.message;
+      if (attempt >= tries) return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return null;
+}
+let lastImageError = null;
+const imageError = () => lastImageError;
 
 const downloadAvatar = (url, opts) => downloadImage(url, opts);
 
-module.exports = { ApifyError, downloadAvatar, downloadImage, setTokenSource, accountInfo, MAX_PER_PROFILE, buildInput, buildPinnedInput, startRun, startPinnedRun, getRun, fetchItems, normalizeItem };
+module.exports = { ApifyError, downloadAvatar, downloadImage, imageError, sniffImage, startPostsRun, setTokenSource, accountInfo, MAX_PER_PROFILE, buildInput, buildPinnedInput, startRun, startPinnedRun, getRun, fetchItems, normalizeItem };
