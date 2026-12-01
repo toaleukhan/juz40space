@@ -8,7 +8,7 @@ export default function HeroSummary({ data }) {
   const a = data.leaderboard[0];
   if (!a) return null;
   const win = data.window;
-  const monthDays = workdaysIn(data.allDays);
+  const monthDays = daysIn(data.allDays);
   return (
     <div className="th-lead">
       <h2>
@@ -22,7 +22,7 @@ export default function HeroSummary({ data }) {
           <div><dt>15K+ хит</dt><dd>{own.filter((v) => v.views >= 15000).length}</dd></div>
         </dl>
         {win.isCurrent && monthDays > 0 && (
-          <div className="th-progress" title="Айдың өткен жұмыс күндері">
+          <div className="th-progress" title="Айдың өткен күндері">
             <i><b style={{ width: `${Math.min(100, (win.workdays.length / monthDays) * 100)}%` }} /></i>
             <span>{win.workdays.length}/{monthDays} күн</span>
           </div>
@@ -32,12 +32,7 @@ export default function HeroSummary({ data }) {
   );
 }
 
-function workdaysIn(range) {
+function daysIn(range) {
   if (!range) return 0;
-  let n = 0;
-  for (let d = new Date(`${range.start}T00:00:00Z`); d <= new Date(`${range.end}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1)) {
-    const wd = d.getUTCDay();
-    if (wd !== 0 && wd !== 6) n += 1;
-  }
-  return n;
+  return Math.round((Date.parse(`${range.end}T00:00:00Z`) - Date.parse(`${range.start}T00:00:00Z`)) / 864e5) + 1;
 }

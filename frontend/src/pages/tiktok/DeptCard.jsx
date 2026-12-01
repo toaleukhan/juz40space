@@ -24,7 +24,7 @@ export default function DeptCard({ row, videos, days }) {
       tone: row.avgViews >= 1000 ? 'good' : row.avgViews >= 500 ? 'mid' : 'bad',
       text: `Орташа қаралым ${fmtCompact(row.avgViews)} — ${row.avgViews >= 1000 ? 'мақсаттан жоғары' : row.avgViews >= 500 ? '500–1000 аралығында' : '500-ден төмен'}`,
     },
-    row.streak >= 3 && { tone: 'good', text: `${row.streak} жұмыс күні қатарынан видео` },
+    row.streak >= 3 && { tone: 'good', text: `${row.streak} күн қатарынан видео` },
     { tone: row.juryComplete ? 'good' : 'mid', text: row.juryComplete ? 'Жюри бағалады' : 'Жюри әлі бағаламаған' },
   ].filter(Boolean);
 

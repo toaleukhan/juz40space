@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import api from '../../services/api';
 import { tiktok } from '../../services/tiktokApi';
 import { fmtCompact, monthLabel, shiftMonth, MONTHS_KK } from '../../utils/tiktok';
-import { monthStats, change, dailyCounts, idleDays, workdaysLeft } from '../../utils/dashboard';
+import { monthStats, change, dailyCounts, idleDays, daysLeft } from '../../utils/dashboard';
 import { deptColor } from '../../utils/deptColor';
 import Avatar from './DeptAvatar';
 import { Movement } from './LiveBits';
@@ -59,7 +59,7 @@ export default function Dashboard({ data, month, onTab, onImage }) {
               : <>Ай қорытындысы: <em>{now.videos}</em> видео</>}
           </h2>
         </div>
-        {isCurrent && <div className="db-left"><b>{workdaysLeft(month, today)}</b><span>жұмыс күні<br />қалды</span></div>}
+        {isCurrent && <div className="db-left"><b>{daysLeft(month, today)}</b><span>күн<br />қалды</span></div>}
       </div>
 
       {showRecap && (
@@ -86,7 +86,7 @@ export default function Dashboard({ data, month, onTab, onImage }) {
           <header className="db-card__head"><h3>Күн сайынғы видео</h3><span>{now.videos} видео</span></header>
           <div className="db-chart" role="img" aria-label="Ай күндері бойынша видео саны">
             {days.map((x) => (
-              <div key={x.iso} className={`db-bar${x.weekend ? ' is-off' : ''}${x.iso === today && isCurrent ? ' is-today' : ''}${x.iso > today ? ' is-future' : ''}`}
+              <div key={x.iso} className={`db-bar${x.iso === today && isCurrent ? ' is-today' : ''}${x.iso > today ? ' is-future' : ''}`}
                 title={`${x.day}-күн: ${x.count} видео`}>
                 <i style={{ height: `${(x.count / maxDay) * 100}%` }} />
                 {(x.day === 1 || x.day % 5 === 0) && <span>{x.day}</span>}

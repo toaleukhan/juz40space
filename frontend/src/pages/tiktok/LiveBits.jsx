@@ -11,11 +11,11 @@ export function Movement({ row }) {
   return null; // орны өзгермесе — белгі қажет емес
 }
 
-// Қатарынан видео салған жұмыс күндері
+// Қатарынан видео салған күндер
 export function Streak({ value }) {
   if (value >= 2) {
     return (
-      <span className="lv-streak" title={`${value} жұмыс күні қатарынан видео салды`}>
+      <span className="lv-streak" title={`${value} күн қатарынан видео салды`}>
         <BadgeIcon name="hit" size={12} />{value} күн
       </span>
     );

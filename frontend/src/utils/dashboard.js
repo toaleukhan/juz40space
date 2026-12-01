@@ -42,7 +42,7 @@ export function idleDays(deptIds, videos, today) {
     last[id] ? Math.round((t - Date.parse(`${last[id]}T00:00:00Z`)) / 864e5) : null]));
 }
 
-// Айдың соңына дейін қалған жұмыс күндері (бүгінді санамаймыз)
-export function workdaysLeft(month, today) {
-  return daysOfMonth(month).filter((d) => !d.weekend && d.iso > today).length;
+// Айдың соңына дейін қалған күндер (бүгінді санамаймыз; демалыс та саналады)
+export function daysLeft(month, today) {
+  return daysOfMonth(month).filter((d) => d.iso > today).length;
 }

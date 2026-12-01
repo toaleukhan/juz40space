@@ -3,8 +3,9 @@ import { daysOfMonth, postingMatrix, fmtInt, WEEKDAYS_SHORT } from '../../utils/
 import { deptColor } from '../../utils/deptColor';
 import DeptAvatar from './DeptAvatar';
 
-// Бөлім × күн торы: видео шыққан күн — жасыл (саны жазылады), жұмыс күні
-// өтіп кетсе де видео жоқ — ақшыл қызыл, демалыс — үзік жиек.
+// Бөлім × күн торы: видео шыққан күн — бөлім түсімен (саны жазылады),
+// өтіп кеткен күні видео жоқ — ақшыл қызыл. Демалыс күндері де саналады;
+// бас жолда тек ақшылдау жазылады.
 export default function PostingCalendar({ data }) {
   const days = useMemo(() => daysOfMonth(data.month), [data.month]);
   const matrix = useMemo(() => postingMatrix(data.videos.filter((v) => !v.isTeam)), [data.videos]);
@@ -15,7 +16,7 @@ export default function PostingCalendar({ data }) {
     <section className="qz-card" aria-label="Тұрақтылық күнтізбесі">
       <div className="qz-card__head">
         <h2>Тұрақтылық күнтізбесі</h2>
-        <span className="qz-card__sub">Ұпай: видео шыққан жұмыс күні ÷ өткен жұмыс күні × 10</span>
+        <span className="qz-card__sub">Ұпай: видео шыққан күн ÷ айдың өткен күні × 10 (сенбі-жексенбі де саналады)</span>
       </div>
       <div className="tt-cal-wrap" style={{ padding: '10px 12px 4px' }}>
         <table className="tt-cal">
@@ -39,9 +40,8 @@ export default function PostingCalendar({ data }) {
                   const cell = matrix[r.departmentId]?.[d.iso];
                   const future = d.iso > today;
                   const cls = ['tt-cell'];
-                  if (d.weekend && !cell) cls.push('is-weekend');
                   if (future) cls.push('is-future');
-                  if (!cell && !d.weekend && !future) cls.push('is-miss');
+                  if (!cell && !future) cls.push('is-miss');
                   const pct = cell ? Math.round(45 + 55 * (cell.count / max)) : 0;
                   return (
                     <td key={d.iso} className={cls.join(' ')}
@@ -59,8 +59,7 @@ export default function PostingCalendar({ data }) {
       </div>
       <div className="tt-legend">
         <span><i style={{ background: 'var(--pg-ink)', opacity: 0.6 }} />видео шықты (сан — нешеу, түсі — бөлімнің түсі)</span>
-        <span><i className="tt-cell is-miss" style={{ width: 12, height: 12 }} />жұмыс күні, видео жоқ</span>
-        <span><i style={{ outline: '1px dashed var(--qz-line)', outlineOffset: -1 }} />демалыс (есепке кірмейді)</span>
+        <span><i className="tt-cell is-miss" style={{ width: 12, height: 12 }} />видео жоқ күн</span>
       </div>
     </section>
   );
