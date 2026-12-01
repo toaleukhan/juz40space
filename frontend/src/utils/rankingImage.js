@@ -27,13 +27,9 @@ export function compact(n) {
   return String(Math.round(x));
 }
 
-function countWorkdays(start, end) {
-  let n = 0;
-  for (let d = new Date(`${start}T00:00:00Z`); d <= new Date(`${end}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1)) {
-    const wd = d.getUTCDay();
-    if (wd !== 0 && wd !== 6) n += 1;
-  }
-  return n;
+// [start..end] аралығындағы барлық күн саны (демалыс та саналады)
+function countDays(start, end) {
+  return Math.round((Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 864e5) + 1;
 }
 
 // Суретке керек деректер (таза функция — сынақпен тексеріледі)
@@ -57,7 +53,7 @@ export function buildImageModel(data) {
   const runnerUp = rows.find((r) => r.place > 1) || null;
   const mostActive = rows.reduce((a, r) => (r.videos > (a?.videos || 0) ? r : a), null);
   const daysLeft = isCurrent && data.allDays && data.window.workdays
-    ? Math.max(0, countWorkdays(data.allDays.start, data.allDays.end) - data.window.workdays.length)
+    ? Math.max(0, countDays(data.allDays.start, data.allDays.end) - data.window.workdays.length)
     : null;
 
   // Айдың хиті — ең көп қаралған видео
@@ -233,7 +229,7 @@ export function drawRanking(ctx, model, logo = null) {
   const blurb = !names.length
     ? 'Бұл айда әзірге видео жоқ.'
     : model.isCurrent
-      ? (model.daysLeft ? `Ай соңына ${model.daysLeft} жұмыс күні қалды — көшбасшылық әлі өзгеруі мүмкін!` : 'Ай соңына санаулы сағат қалды — нәтиже жақында белгілі болады!')
+      ? (model.daysLeft ? `Ай соңына ${model.daysLeft} күн қалды — көшбасшылық әлі өзгеруі мүмкін!` : 'Ай соңына санаулы сағат қалды — нәтиже жақында белгілі болады!')
       : 'TikTok платформасында жоғары нәтиже көрсетіп, шығармашылық пен табандылық танытқаны үшін марапатталады!';
 
   ctx.font = font(500, 36);

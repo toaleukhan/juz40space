@@ -7,7 +7,7 @@ const { almatyDay } = require('./scoring');
 
 const API = 'https://api.apify.com/v2';
 const ACTOR = 'clockworks~tiktok-scraper';
-// Бір профильге ең көп видео — шығынды шектеу үшін (айына 22 жұмыс күні,
+// Бір профильге ең көп видео — шығынды шектеу үшін (айына 30-31 күн,
 // күніне бірнеше видео болса да 150 жетеді).
 const MAX_PER_PROFILE = Number(process.env.TIKTOK_MAX_PER_PROFILE) || 150;
 

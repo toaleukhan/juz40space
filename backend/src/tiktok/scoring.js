@@ -1,4 +1,4 @@
-// TikTok жарысының таза есептері: ай шекарасы, жұмыс күндері, автомат
+// TikTok жарысының таза есептері: ай шекарасы, бағаланатын күндер, автомат
 // ұпайлар (Тұрақтылық, Статистика) және жүйе ұсынатын ұпайлар
 // (Бөлімаралық, Juz40_team, Бонус). Желі де, база да жоқ — бәрі сынақпен
 // тексеріледі.
@@ -60,13 +60,25 @@ function workdays(start, end) {
   return out;
 }
 
+// Күн тізбегі [start..end], барлық күн (демалыспен бірге)
+function allDays(start, end) {
+  const out = [];
+  const d = new Date(`${start}T00:00:00Z`);
+  const last = new Date(`${end}T00:00:00Z`);
+  while (d <= last) { out.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
+  return out;
+}
+
 // Бағалау кезеңі: ағымдағы ай болса — бүгінге дейін (аралық рейтинг әділ
 // болсын, әлі келмеген күндер «видео жоқ» болып саналмасын).
 function scoringWindow(month, now = new Date()) {
   const { start, end } = monthRange(month);
   const today = almatyDay(now);
   const effectiveEnd = today < end ? today : end;
-  const days = effectiveEnd < start ? [] : workdays(start, effectiveEnd);
+  // Тұрақтылық айдың БАРЛЫҚ күнімен есептеледі (демалыс күндері де) —
+  // кейбір командалар сенбі-жексенбіде де видео шығарады. Өріс аты
+  // үйлесімділік үшін `workdays` болып қалды.
+  const days = effectiveEnd < start ? [] : allDays(start, effectiveEnd);
   return { start, end, effectiveEnd, workdays: days, isCurrent: today >= start && today <= end };
 }
 
@@ -219,7 +231,7 @@ function shiftDay(day, n) {
  * Рейтингке «тірі» детальдар қосады (rows-ты өзгертеді де қайтарады):
  *  - prevPlace: 7 күн бұрынғы орны (сол күнге дейінгі видеолармен қайта
  *    есептеледі; жюри ұпайы — қазіргісі). Айдың бірінші аптасында — null.
- *  - streak: қатарынан видео салған жұмыс күндері. Бүгін әлі видео
+ *  - streak: қатарынан видео салған күндер (демалыс та). Бүгін әлі видео
  *    салмаса, серия үзілмейді — кешегіден бастап санаймыз.
  *  - postedToday: бүгін видео салды ма (тек ағымдағы ай).
  *  - badges: айдың жетістіктері — hit, steady, team, record, comeback.
@@ -273,7 +285,7 @@ function enrichLeaderboard(rows, { departments, videos, jury = {}, overrides = {
 
 module.exports = {
   TZ, TAGS, JURY_FIELDS, VIRAL_VIEWS,
-  isMonth, almatyDay, almatyHour, currentMonth, monthRange, workdays, scoringWindow,
+  isMonth, almatyDay, almatyHour, currentMonth, monthRange, workdays, allDays, scoringWindow,
   median, statScore, stabilityScore, teamAccountSuggestion, crossDeptSuggestion, bonusSuggestion,
   hasCompetitionTag, mentionsOf, buildLeaderboard, enrichLeaderboard, shiftDay,
 };

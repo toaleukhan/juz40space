@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { monthStats, change, dailyCounts, idleDays, workdaysLeft } from './dashboard';
+import { monthStats, change, dailyCounts, idleDays, daysLeft } from './dashboard';
 
 const videos = [
   { departmentId: 1, postDay: '2026-12-01', views: 20000, likes: 10 },
@@ -30,7 +30,8 @@ describe('дэшборд есептеулері', () => {
     expect(idleDays([1, 2, 3], videos, '2026-12-04')).toEqual({ 1: 1, 2: 6, 3: null });
   });
 
-  it('қалған жұмыс күндері', () => {
-    expect(workdaysLeft('2026-12', '2026-12-30')).toBe(1);
+  it('қалған күндер', () => {
+    expect(daysLeft('2026-12', '2026-12-30')).toBe(1);
+    expect(daysLeft('2026-12', '2026-12-01')).toBe(30);
   });
 });
