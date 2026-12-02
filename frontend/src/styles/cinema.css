@@ -1,5 +1,5 @@
-/* JuzMedia кабинеті: қараңғы кино шапка ашық бетке градиентпен сіңеді,
-   беттің артында жеңіл кино детальдар тұрады (CineBackdrop). */
+/* JuzMedia кабинеті: қараңғы кино шапка ашық бетке градиентпен сіңеді.
+   Бөлісу беті (.rp-hero) де осы шапканы пайдаланады. */
 .cine { position: relative; min-height: 100vh; background: #f3f6f7; isolation: isolate; }
 .cine .tt-page { background: none; position: relative; }
 .cine .tt-page .qz.tt:not(.tt-hero) { background: none; position: relative; }
@@ -26,21 +26,29 @@
 }
 /* Карталар сәл мөлдір шыны: арты көрінеді, жазуы оқылады */
 .cine .tt-page .qz.tt .qz-card, .cine .tt-page .qz.tt .ov-card, .cine .tt-page .db-kpi, .cine .tt-page .db-left {
-  background: rgba(255, 255, 255, .86); backdrop-filter: blur(5px); border-color: rgba(27, 110, 126, .13);
+  background: #fff; border-color: rgba(27, 110, 126, .13);
   box-shadow: 0 1px 2px rgba(7, 48, 58, .04), 0 10px 30px rgba(7, 48, 58, .06);
 }
 
-/* Артқы детальдар */
-.cb { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.cb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cb path { fill: none; }
-.cb__edge { stroke: #b5d7d7; stroke-width: 130; }
-.cb__body { stroke: #e6f0f1; stroke-width: 127; }
-.cb__holes { stroke: #c9e2e2; stroke-width: 116; stroke-dasharray: 9 15; animation: cb-run 5s linear infinite; }
-.cb__mid { stroke: #e6f0f1; stroke-width: 96; }
-.cb__cells { stroke: #c3dfdf; stroke-width: 88; stroke-dasharray: 2.5 93.5; animation: cb-run 20s linear infinite; }
-@keyframes cb-run { to { stroke-dashoffset: -96; } }
-@media (prefers-reduced-motion: reduce) { .cb * { animation: none !important; } }
 /* Қабаттардың шеті жік болып көрінбесін */
 .cine .mf__shade, .cine .mf__film { -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent); mask-image: linear-gradient(180deg, #000 62%, transparent); }
 .cine .db-hello small, .cine .db-hint { color: #4b6b72; }
+
+/* ── Бөлісу беті (/r/:token): сол шапка ── */
+.cine .rp-hero { min-height: 560px; overflow: visible; background: none; }
+.cine .rp-hero::before, .cine .rp-hero::after { display: none; }
+.cine .rp-hero .rp-top, .cine .rp-hero__inner { z-index: 1; }
+.cine .rp-hero .tt-month { background: rgba(6, 40, 47, .82); border-color: rgba(134, 233, 213, .28); backdrop-filter: blur(10px); }
+.cine .rp-main { position: relative; padding-top: 70px; }
+.cine .rp-hero .rp-totals { border-radius: 0; border: 0; background: none; display: flex; flex-wrap: wrap; gap: 14px 36px; overflow: visible; }
+.cine .rp-hero .rp-totals div { padding: 0; border: 0; }
+.cine .rp-dept { border-color: rgba(27, 110, 126, .13); box-shadow: 0 1px 2px rgba(7, 48, 58, .04), 0 10px 30px rgba(7, 48, 58, .06); }
+@media (min-width: 761px) { .cine .rp-hero__inner { padding-top: 34px; } }
+@media (max-width: 760px) { .cine .rp-hero { min-height: 640px; } .cine .rp-hero .rp-totals { display: grid; } }
+@media (max-width: 760px) {
+  .cine .rp-top { gap: 10px; }
+  .cine .rp-brand svg, .cine .rp-brand img { height: 20px; width: auto; }
+  .cine .rp .tt-month span { min-width: 0; padding: 0 2px; font-size: 13px; white-space: nowrap; }
+  .cine .rp .tt-month button { width: 28px; }
+  .cine .rp-hero .rp-final { display: table; margin: 10px 0 0; }
+}

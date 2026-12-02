@@ -5,11 +5,12 @@ import MediaLogo from '../../components/MediaLogo';
 import { monthLabel, shiftMonth, currentMonth, fmtCompact, fmtInt, fmtDateTime } from '../../utils/tiktok';
 import { deptColor } from '../../utils/deptColor';
 import DeptAvatar from './DeptAvatar';
-import FilmStrips from '../../components/FilmStrips';
+import MagicFilm from '../../components/MagicFilm';
 import { AvatarContext, coverUrl } from './avatarContext';
 import '../../styles/juz40-font.css';
 import '../../styles/overview.css';
 import '../../styles/report.css';
+import '../../styles/cinema.css';
 
 // Сервер бос болмаса (429, 5xx) немесе желі үзілсе, өзі 3 рет қайталайды.
 // Кідіріс кездейсоқ: бәрі қайтадан бір сәтте соқпасын.
@@ -97,8 +98,10 @@ export default function PublicReport() {
 
   return (
     <AvatarContext.Provider value={avatars}>
+      <div className="cine">
       <div className="tt-page rp">
         <section className="rp-hero">
+          {(data || error) && <MagicFilm videos={filmVideos} />}
           <header className="rp-top">
             <div className="rp-brand"><MediaLogo height={26} tone="light" /></div>
             <div className="tt-month rp-month" aria-label="Ай">
@@ -119,7 +122,6 @@ export default function PublicReport() {
               </dl>
             )}
           </div>
-          {filmVideos.length > 0 && <FilmStrips videos={filmVideos} single playable={false} className="th-film rp-film" />}
         </section>
 
         <main className="rp-main">
@@ -186,6 +188,7 @@ export default function PublicReport() {
             </>
           )}
         </main>
+      </div>
       </div>
     </AvatarContext.Provider>
   );
