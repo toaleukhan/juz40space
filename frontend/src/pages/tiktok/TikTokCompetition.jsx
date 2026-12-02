@@ -8,7 +8,6 @@ import Dashboard from './Dashboard';
 import TopBar from './TopBar';
 import HeroSummary from './HeroSummary';
 import '../../styles/cinema.css';
-import CineBackdrop from '../../components/CineBackdrop';
 import MagicFilm from '../../components/MagicFilm';
 import { AvatarContext } from './avatarContext';
 import Grading from './Grading';
@@ -144,7 +143,6 @@ function MonthView({ month, thisMonth, tab, setParam }) {
   return (
     <AvatarContext.Provider value={avatars}>
     <div className="cine">
-    <CineBackdrop />
     <div className="tt-page tt-page--hero">
       <TopBar
         tabs={data && !noDepts ? TABS : null}

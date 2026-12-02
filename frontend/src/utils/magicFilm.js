@@ -158,7 +158,7 @@ export function startFilm(canvas, given, { onFail } = {}) {
   while (items.length < 8) items.push(given[items.length % base]);
   const N = items.length;
   const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
-  const host = canvas.closest('.tt-hero') || canvas;
+  const host = canvas.closest('.tt-hero, .rp-hero') || canvas;
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const atlas = document.createElement('canvas');
