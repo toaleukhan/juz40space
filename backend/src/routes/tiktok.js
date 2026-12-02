@@ -410,7 +410,8 @@ router.post('/sync', asyncRoute(async (req, res) => {
 const toArray = (x) => (Array.isArray(x) ? x : []);
 
 async function ingest(sync, datasetId, pinnedDatasetId = null) {
-  const items = [...toArray(await apify.fetchItems(datasetId))];
+  const main = toArray(await apify.fetchItems(datasetId));
+  const items = [...main];
   if (pinnedDatasetId) {
     try {
       items.push(...toArray(await apify.fetchItems(pinnedDatasetId)));
@@ -421,6 +422,14 @@ async function ingest(sync, datasetId, pinnedDatasetId = null) {
   const { start, end } = S.monthRange(sync.month.trim());
   const depts = await listDepartments();
   const byUser = new Map(depts.map((d) => [d.username, d.id]));
+  const { rows: had } = await pool.query(
+    'SELECT username, count(*)::int AS n FROM tiktok_videos WHERE post_day BETWEEN $1 AND $2 GROUP BY username', [start, end]
+  );
+  const missing = apify.incompleteProfiles(main, depts.filter((d) => d.active).map((d) => d.username),
+    Object.fromEntries(had.map((r) => [r.username, r.n])));
+  const warning = missing.length
+    ? `Толық келмеген болуы мүмкін: ${missing.map((u) => `@${u}`).join(', ')}. Бірнеше минуттан кейін қайта жаңартыңыз.`.slice(0, 480)
+    : null;
   const seen = new Set();
   const avatars = new Map(); // username → сурет сілтемесі
   const covers = []; // { id, departmentId, postedAt, url }
@@ -448,7 +457,7 @@ async function ingest(sync, datasetId, pinnedDatasetId = null) {
       n += 1;
     }
     await client.query(
-      `UPDATE tiktok_syncs SET status='done', video_count=$1, finished_at=NOW() WHERE id=$2`, [n, sync.id]
+      `UPDATE tiktok_syncs SET status='done', video_count=$1, error_message=$3, finished_at=NOW() WHERE id=$2`, [n, sync.id, warning]
     );
     await client.query('COMMIT');
   } catch (err) {

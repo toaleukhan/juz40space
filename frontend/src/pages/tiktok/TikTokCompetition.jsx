@@ -193,6 +193,10 @@ function MonthView({ month, thisMonth, tab, setParam }) {
           </div>
         )}
 
+        {!busy && last?.status === 'done' && last.error && (
+          <div className="qz-alert" role="status">{last.error}</div>
+        )}
+
         {error && (
           <div className="qz-alert" role="alert">
             {error}

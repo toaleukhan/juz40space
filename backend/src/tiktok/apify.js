@@ -7,9 +7,17 @@ const { almatyDay } = require('./scoring');
 
 const API = 'https://api.apify.com/v2';
 const ACTOR = 'clockworks~tiktok-scraper';
-// Бір профильге ең көп видео — шығынды шектеу үшін (айына 30-31 күн,
-// күніне бірнеше видео болса да 150 жетеді).
-const MAX_PER_PROFILE = Number(process.env.TIKTOK_MAX_PER_PROFILE) || 150;
+// Бір профильге ең көп видео. 150 аз болды: айына 180+ видео шығаратын
+// бөлімнің ай басындағы күндері келмей қалатын. Күн сүзгісі бәрібір тек
+// осы айды алады, сондықтан бұл — тек сақтық шегі.
+const MAX_PER_PROFILE = Math.max(600, Number(process.env.TIKTOK_MAX_PER_PROFILE) || 0);
+
+// YYYY-MM-DD күніне n күн қосу
+function shiftDay(day, n) {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
 
 class ApifyError extends Error {
   constructor(message, code) {
@@ -54,8 +62,11 @@ function buildInput(usernames, start, end) {
     profileScrapeSections: ['videos'],
     profileSorting: 'latest',
     resultsPerPage: MAX_PER_PROFILE,
-    oldestPostDateUnified: start,
-    newestPostDate: end,
+    // Apify күнді UTC-пен есептейді, ал біз Алматымен (UTC+5): шеткі күндердің
+    // видеосы түсіп қалмасын деп екі жақтан бір күн артық сұраймыз. Артығын
+    // ingest Алматы күні бойынша өзі тастайды.
+    oldestPostDateUnified: shiftDay(start, -1),
+    newestPostDate: shiftDay(end, 1),
     // Бекітілген (pinned) ескі видеолар профильдің басында тұрады. Оларды
     // алып тастамасақ, скрейпер «ескі видео басталды» деп сол жерде тоқтайды
     // да, бөлімнің осы айдағы видеолары мүлде келмейді (PR, Маркетинг).
@@ -155,6 +166,27 @@ function normalizeItem(it) {
   };
 }
 
+// Қай профиль толық келмегенін табу. Apify бір профильді аша алмаса да run
+// «SUCCEEDED» болып бітеді, сондықтан бұрын бөлімнің видеосы үнсіз жоғалатын.
+//   items — негізгі run-ның жолдары, usernames — сұралған профильдер,
+//   stored — { username: осы айда базада бұрыннан бар видео саны }
+const EMPTY_OK = new Set(['FILTER_NO_PASS', 'PROFILE_EMPTY']); // видеосы жоқ — қате емес
+function incompleteProfiles(items, usernames, stored = {}) {
+  const got = {};
+  const bad = new Set();
+  const nameOf = (it) => {
+    const raw = String(it?.authorMeta?.name || it?.input || it?.profile || it?.url || '').toLowerCase();
+    const m = raw.match(/tiktok\.com\/@([^/?#]+)/);
+    return (m ? m[1] : raw).replace(/^@/, '');
+  };
+  items.forEach((it) => {
+    if (it?.errorCode) { if (!EMPTY_OK.has(it.errorCode)) bad.add(nameOf(it)); return; }
+    const u = nameOf(it);
+    got[u] = (got[u] || 0) + 1;
+  });
+  return usernames.filter((u) => bad.has(u) || (got[u] || 0) >= MAX_PER_PROFILE || (!got[u] && stored[u] > 0));
+}
+
 // Профиль суретін жүктеу. TikTok CDN сілтемелерінің мерзімі бірнеше күнде
 // бітеді және басқа сайттан тікелей ашуға жиі тыйым салынады, сондықтан
 // суреттің өзін базаға сақтаймыз. Тек https және тек сурет, 1 МБ-тан аз.
@@ -233,4 +265,4 @@ const imageError = () => lastImageError;
 
 const downloadAvatar = (url, opts) => downloadImage(url, opts);
 
-module.exports = { ApifyError, downloadAvatar, downloadImage, imageError, sniffImage, startPostsRun, coverFromPage, setTokenSource, accountInfo, MAX_PER_PROFILE, buildInput, buildPinnedInput, startRun, startPinnedRun, getRun, fetchItems, normalizeItem };
+module.exports = { ApifyError, downloadAvatar, downloadImage, imageError, sniffImage, startPostsRun, coverFromPage, setTokenSource, accountInfo, MAX_PER_PROFILE, incompleteProfiles, buildInput, buildPinnedInput, startRun, startPinnedRun, getRun, fetchItems, normalizeItem };

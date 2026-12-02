@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 
 const S = require('./scoring');
-const { normalizeItem, buildInput, buildPinnedInput, accountInfo, setTokenSource, startRun, ApifyError } = require('./apify');
+const { normalizeItem, incompleteProfiles, MAX_PER_PROFILE, buildInput, buildPinnedInput, accountInfo, setTokenSource, startRun, ApifyError } = require('./apify');
 const apify = require('./apify');
 const { computeInsights, parseAnalysis, generateAnalysis, buildAnalysisPrompt } = require('./insights');
 const { mediaMayAccess } = require('../middleware/auth');
@@ -183,7 +183,7 @@ describe('Apify жолын келтіру', () => {
 
   it('Apify сұранысы күн аралығымен', () => {
     expect(buildInput(['a'], '2026-10-01', '2026-10-06')).toMatchObject({
-      profiles: ['a'], oldestPostDateUnified: '2026-10-01', newestPostDate: '2026-10-06', profileSorting: 'latest', excludePinnedPosts: true,
+      profiles: ['a'], oldestPostDateUnified: '2026-09-30', newestPostDate: '2026-10-07', profileSorting: 'latest', excludePinnedPosts: true,
     });
     // Бекітілгендер бөлек: күн сүзгісі жоқ, бекітілгендер алынады
     const p = buildPinnedInput(['a']);
@@ -323,7 +323,7 @@ describe('Apify токені мен аккаунт', () => {
   it('токен жоқ / жарамсыз', async () => {
     const prev = process.env.APIFY_TOKEN;
     delete process.env.APIFY_TOKEN;
-    await expect(startRun(['a'], 'x', 'y', { fetchImpl: async () => resp(200, {}) })).rejects.toMatchObject({ code: 'no_token' });
+    await expect(startRun(['a'], '2026-10-01', '2026-10-06', { fetchImpl: async () => resp(200, {}) })).rejects.toMatchObject({ code: 'no_token' });
     const bad = async () => resp(401, { error: { message: 'User was not found or authentication token is not valid' } });
     await expect(accountInfo({ fetchImpl: bad, tokenOverride: 't' })).rejects.toBeInstanceOf(ApifyError);
     await expect(accountInfo({ fetchImpl: bad, tokenOverride: 't' })).rejects.toMatchObject({ code: 'bad_token' });
@@ -338,4 +338,15 @@ describe('Apify токені мен аккаунт', () => {
       username: 'juz40media', plan: 'FREE', usedUsd: 4.57, limitUsd: 5, cycleEnd: '2026-11-06T00:00:00Z',
     });
   });
+});
+
+describe('incompleteProfiles — толық келмеген профильдер', () => {
+  const v = (u) => ({ id: '1', authorMeta: { name: u } });
+  it('қате берген, шекке тірелген және бос қалған профильді табады', () => {
+    const items = [v('ok'), { errorCode: 'PROFILE_PRIVATE', input: 'https://www.tiktok.com/@Blocked' },
+      { errorCode: 'FILTER_NO_PASS', input: 'quiet' }, ...Array.from({ length: MAX_PER_PROFILE }, () => v('big'))];
+    expect(incompleteProfiles(items, ['ok', 'blocked', 'quiet', 'big', 'lost', 'fresh'], { lost: 5, ok: 1 }))
+      .toEqual(['blocked', 'big', 'lost']);
+  });
+  it('бір айда 150-ден көп видеоға жетеді', () => expect(MAX_PER_PROFILE).toBeGreaterThanOrEqual(600));
 });
