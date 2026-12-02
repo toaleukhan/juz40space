@@ -169,8 +169,8 @@ function MonthView({ month, thisMonth, tab, setParam }) {
               <button type="button" onClick={() => setParam('month', shiftMonth(month, 1))} disabled={month >= thisMonth} aria-label="Келесі ай">›</button>
             </div>
             <button type="button" className="qz-btn" onClick={() => setShareOpen(true)}
-              disabled={!data || !data.leaderboard.length} title="Рейтингті сурет етіп жүктеу">
-              <IconImage width={16} height={16} /> Сурет
+              disabled={!data || !data.leaderboard.length} title="Жеңімпаз видеосы мен рейтинг суретін жүктеу">
+              <IconImage width={16} height={16} /> Видео / сурет
             </button>
             <button type="button" className="qz-btn qz-btn--primary tt-sync" onClick={startSync} disabled={busy || !data || noDepts}>
               <IconRefresh className={busy ? 'is-spinning' : ''} />

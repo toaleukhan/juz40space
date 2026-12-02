@@ -1,10 +1,25 @@
 import { useEffect, useState } from 'react';
 import Modal from '../../components/common/Modal';
+import WinnerVideo from './WinnerVideo';
 import { buildImageModel, renderRankingPng } from '../../utils/rankingImage';
 
-// Рейтингті PNG сурет етіп (1080×1920, story өлшемі) алдын ала көрсетіп,
-// жүктеп алуға береді.
+// Рейтингті story өлшемінде (1080×1920) сурет (PNG) не сиқырлы видео (MP4)
+// етіп алдын ала көрсетіп, жүктеп алуға береді.
 export default function ShareImageDialog({ data, onClose }) {
+  const [kind, setKind] = useState('video');
+  return (
+    <Modal title={kind === 'video' ? 'Жеңімпаз видеосы' : 'Рейтинг суреті'} description="1080×1920 — TikTok, Instagram story және чатқа жіберуге ыңғайлы." onClose={onClose}>
+      <div className="qz-seg" role="group" aria-label="Түрі" style={{ marginTop: 12 }}>
+        {[['video', 'Видео'], ['image', 'Сурет']].map(([k, l]) => (
+          <button key={k} type="button" aria-pressed={kind === k} className={kind === k ? 'is-on' : ''} onClick={() => setKind(k)}>{l}</button>
+        ))}
+      </div>
+      {kind === 'video' ? <WinnerVideo data={data} onClose={onClose} /> : <RankingPicture data={data} onClose={onClose} />}
+    </Modal>
+  );
+}
+
+function RankingPicture({ data, onClose }) {
   const [url, setUrl] = useState(null);
   const [error, setError] = useState('');
 
@@ -22,7 +37,7 @@ export default function ShareImageDialog({ data, onClose }) {
   }, [data]);
 
   return (
-    <Modal title="Рейтинг суреті" description="1080×1920 — TikTok, Instagram story және чатқа жіберуге ыңғайлы." onClose={onClose}>
+    <>
       <div style={{ display: 'grid', placeItems: 'center', marginTop: 14, minHeight: 200 }}>
         {error ? <p className="qz-alert" role="alert">{error}</p>
           : url ? <img src={url} alt="TikTok рейтингі" style={{ width: '100%', maxWidth: 300, borderRadius: 14, boxShadow: '0 8px 30px rgba(0,0,0,.25)' }} />
@@ -36,6 +51,6 @@ export default function ShareImageDialog({ data, onClose }) {
           Жүктеп алу (PNG)
         </a>
       </div>
-    </Modal>
+    </>
   );
 }
