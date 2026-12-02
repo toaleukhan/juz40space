@@ -2,7 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const createTables = require('./config/schema');
-const { apiLimiter, loginLimiter, securityHeaders, sanitizeInput, playFloodLimiter } = require('./middleware/security');
+const { apiLimiter, loginLimiter, securityHeaders, sanitizeInput, playFloodLimiter, publicMediaLimiter } = require('./middleware/security');
 const { startAutoSyncScheduler } = require('./jobs/driveSync');
 const { startJanitor: startQuizJanitor } = require('./games/service');
 
@@ -38,6 +38,7 @@ app.use(express.json({ limit: '20mb' }));
 app.use(securityHeaders);
 app.use(sanitizeInput);
 app.use(apiLimiter);
+app.use(publicMediaLimiter);
 
 app.use('/api/auth/login', loginLimiter);
 app.use('/api/auth', require('./routes/auth'));

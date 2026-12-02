@@ -31,6 +31,23 @@ function authenticatedUserKey(req) {
   }
 }
 
+// JuzMedia-ның логинсіз ашық жолдары: бөлісу есебі, авалар, видео мұқабалары.
+// Бір адам есепті ашқанда ~40 сұраныс кетеді (мұқабалар мен авалар), ал
+// кеңседегі бәрі бір IP болып көрінеді: жалпы 100/мин үш адамда-ақ толатын.
+const isPublicMedia = (req) => (req.method === 'GET' || req.method === 'HEAD')
+  && /^\/api\/tiktok\/(public|covers|avatars)\//.test(req.originalUrl);
+
+// Бір IP-ден шамамен 250 адам бір минутта аша алады.
+const publicMediaLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10000,
+  message: { error: 'Тым көп сұраныс. Бір минуттан кейін қайталаңыз.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: (req) => !isPublicMedia(req),
+  keyGenerator: (req) => ipKeyGenerator(req.ip),
+});
+
 // API жалпы: 100 рет / минут. Бір мектеп/ғимарат бір ортақ IP-мен
 // шықса, барлық кураторы бір "себетке" түсіп қалмас үшін, авторизация
 // бар сұраныстарды IP емес, нақты пайдаланушы id-і бойынша шектейміз —
@@ -46,7 +63,8 @@ const apiLimiter = rateLimit({
   // жарамайды: бір сынып бір мектеп wifi-ымен бір IP болып көрінеді де,
   // 40 оқушы бірінші сұрақтың өзінде минутына 100-ді толтырып жіберер еді.
   // Оларға төменде өз лимиттері бар.
-  skip: (req) => req.originalUrl.startsWith('/api/play'),
+  // JuzMedia-ның ашық беті де сондай: төменде өз лимиті бар.
+  skip: (req) => req.originalUrl.startsWith('/api/play') || isPublicMedia(req),
   keyGenerator: (req) => {
     const userKey = authenticatedUserKey(req);
     return userKey ? `user:${userKey}` : ipKeyGenerator(req.ip);
@@ -147,4 +165,5 @@ const sanitizeInput = (req, res, next) => {
 module.exports = {
   loginLimiter, apiLimiter, securityHeaders, sanitizeInput, authenticatedUserKey,
   playJoinLimiter, playPinFailLimiter, playActionLimiter, playFloodLimiter,
+  publicMediaLimiter,
 };
