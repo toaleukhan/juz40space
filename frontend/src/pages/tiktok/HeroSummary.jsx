@@ -9,6 +9,7 @@ export default function HeroSummary({ data }) {
   if (!a) return null;
   const win = data.window;
   const monthDays = daysIn(data.allDays);
+  const passed = Number(win.effectiveEnd.slice(8, 10));
   return (
     <div className="th-lead">
       <h2>
@@ -23,8 +24,8 @@ export default function HeroSummary({ data }) {
         </dl>
         {win.isCurrent && monthDays > 0 && (
           <div className="th-progress" title="Айдың өткен күндері">
-            <i><b style={{ width: `${Math.min(100, (win.workdays.length / monthDays) * 100)}%` }} /></i>
-            <span>{win.workdays.length}/{monthDays} күн</span>
+            <i><b style={{ width: `${Math.min(100, (passed / monthDays) * 100)}%` }} /></i>
+            <span>{passed}/{monthDays} күн</span>
           </div>
         )}
       </div>

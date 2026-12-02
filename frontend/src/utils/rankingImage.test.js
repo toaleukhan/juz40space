@@ -38,7 +38,7 @@ describe('рейтинг суретінің деректері', () => {
     const m = buildImageModel(tie);
     expect(m.winners).toHaveLength(2);
     expect(m.gap).toBeNull();
-    expect(m.daysLeft).toBe(31 - 4); // демалыс күндері де саналады
+    expect(m.daysLeft).toBe(31 - 6); // күнтізбелік күн
   });
 
   it('аяқталған ай — қорытынды', () => {

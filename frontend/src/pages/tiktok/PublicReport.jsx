@@ -118,7 +118,7 @@ export default function PublicReport() {
                 <div><dt>Видео</dt><dd>{fmtInt(data.totals.videos)}</dd></div>
                 <div><dt>Қаралым</dt><dd>{fmtCompact(data.totals.views)}</dd></div>
                 <div><dt>Бөлім</dt><dd>{data.departments.length}</dd></div>
-                <div><dt>{data.isCurrent ? 'Өткен күн' : 'Айдағы күн'}</dt><dd>{data.workdays}</dd></div>
+                <div><dt>Саналған күн</dt><dd>{data.workdays}</dd></div>
               </dl>
             )}
           </div>

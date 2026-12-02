@@ -158,7 +158,7 @@ function buildAnalysisPrompt({ month, leaderboard, insights, departmentsById }) 
     ай: month,
     рейтинг: leaderboard.map((r) => ({
       орын: r.place, бөлім: r.name, видео: r.videoCount,
-      видео_шыққан_жұмыс_күні: `${r.postedWorkdays}/${r.totalWorkdays}`,
+      видео_шыққан_күн_жексенбісіз: `${r.postedWorkdays}/${r.totalWorkdays}`,
       орташа_қаралым: r.avgViews, медиана_қаралым: r.medianViews,
       engagement_пайыз: Math.round(r.engagement * 1000) / 10,
       қаралымы_15K_асқан: r.viralCount, хештег_үлесі_пайыз: Math.round(r.tagShare * 100),

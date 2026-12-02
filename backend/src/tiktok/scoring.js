@@ -69,16 +69,21 @@ function allDays(start, end) {
   return out;
 }
 
+// Тұрақтылыққа саналатын күндер: дүйсенбі–сенбі (жексенбі саналмайды)
+function countedDays(start, end) {
+  return allDays(start, end).filter((d) => new Date(`${d}T00:00:00Z`).getUTCDay() !== 0);
+}
+
 // Бағалау кезеңі: ағымдағы ай болса — бүгінге дейін (аралық рейтинг әділ
 // болсын, әлі келмеген күндер «видео жоқ» болып саналмасын).
 function scoringWindow(month, now = new Date()) {
   const { start, end } = monthRange(month);
   const today = almatyDay(now);
   const effectiveEnd = today < end ? today : end;
-  // Тұрақтылық айдың БАРЛЫҚ күнімен есептеледі (демалыс күндері де) —
-  // кейбір командалар сенбі-жексенбіде де видео шығарады. Өріс аты
+  // Тұрақтылыққа жексенбіден басқа күннің бәрі кіреді (сенбі де). Жексенбідегі
+  // видео қаралымға кіреді, бірақ күн болып саналмайды. Өріс аты
   // үйлесімділік үшін `workdays` болып қалды.
-  const days = effectiveEnd < start ? [] : allDays(start, effectiveEnd);
+  const days = effectiveEnd < start ? [] : countedDays(start, effectiveEnd);
   return { start, end, effectiveEnd, workdays: days, isCurrent: today >= start && today <= end };
 }
 
@@ -231,7 +236,7 @@ function shiftDay(day, n) {
  * Рейтингке «тірі» детальдар қосады (rows-ты өзгертеді де қайтарады):
  *  - prevPlace: 7 күн бұрынғы орны (сол күнге дейінгі видеолармен қайта
  *    есептеледі; жюри ұпайы — қазіргісі). Айдың бірінші аптасында — null.
- *  - streak: қатарынан видео салған күндер (демалыс та). Бүгін әлі видео
+ *  - streak: қатарынан видео салған күндер (жексенбі саналмайды: серияны үзбейді де, ұзартпайды да). Бүгін әлі видео
  *    салмаса, серия үзілмейді — кешегіден бастап санаймыз.
  *  - postedToday: бүгін видео салды ма (тек ағымдағы ай).
  *  - badges: айдың жетістіктері — hit, steady, team, record, comeback.
@@ -285,7 +290,7 @@ function enrichLeaderboard(rows, { departments, videos, jury = {}, overrides = {
 
 module.exports = {
   TZ, TAGS, JURY_FIELDS, VIRAL_VIEWS,
-  isMonth, almatyDay, almatyHour, currentMonth, monthRange, workdays, allDays, scoringWindow,
+  isMonth, almatyDay, almatyHour, currentMonth, monthRange, workdays, allDays, countedDays, scoringWindow,
   median, statScore, stabilityScore, teamAccountSuggestion, crossDeptSuggestion, bonusSuggestion,
   hasCompetitionTag, mentionsOf, buildLeaderboard, enrichLeaderboard, shiftDay,
 };
