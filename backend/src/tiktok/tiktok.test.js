@@ -24,10 +24,11 @@ describe('ай мен жұмыс күндері', () => {
   it('ағымдағы айда бағалау бүгінге дейін жүреді', () => {
     const win = S.scoringWindow('2026-10', new Date('2026-10-06T08:00:00Z'));
     expect(win.effectiveEnd).toBe('2026-10-06');
-    // демалыс күндері де саналады (3–4 қазан — сенбі, жексенбі)
-    expect(win.workdays).toEqual(['2026-10-01', '2026-10-02', '2026-10-03', '2026-10-04', '2026-10-05', '2026-10-06']);
+    // 3 қазан — сенбі (саналады), 4 қазан — жексенбі (саналмайды)
+    expect(win.workdays).toEqual(['2026-10-01', '2026-10-02', '2026-10-03', '2026-10-05', '2026-10-06']);
     expect(win.isCurrent).toBe(true);
-    expect(S.scoringWindow('2026-09', new Date('2026-10-06T08:00:00Z')).workdays).toHaveLength(30);
+    expect(S.scoringWindow('2026-09', new Date('2026-10-06T08:00:00Z')).workdays).toHaveLength(26);
+    expect(S.countedDays('2026-11-01', '2026-11-30')).toHaveLength(25);
   });
 
   it('Алматы уақытымен күн: UTC 20:00 — келесі күн', () => {
@@ -66,7 +67,8 @@ describe('ұпайлар', () => {
   const videos = [
     v({ departmentId: 1, postDay: '2026-09-01', views: 1200, likes: 100, hashtags: ['juz40_life'], caption: 'бірге @juz40_mat' }),
     v({ departmentId: 1, postDay: '2026-09-01', views: 800, hashtags: ['juz40_life'] }),
-    v({ departmentId: 1, postDay: '2026-09-06', views: 20000 }), // сенбі — бұл да тұрақтылыққа кіреді
+    v({ departmentId: 1, postDay: '2026-09-05', views: 20000 }), // сенбі — тұрақтылыққа кіреді
+    v({ departmentId: 2, postDay: '2026-09-06', views: 300 }), // жексенбі — күн болып саналмайды
     v({ departmentId: 2, postDay: '2026-09-02', views: 300 }),
     v({ departmentId: 3, isTeam: true, postDay: '2026-09-03', views: 900, hashtags: ['juz40_fizika'] }),
   ];
@@ -77,18 +79,19 @@ describe('ұпайлар', () => {
     const mat = rows.find((r) => r.departmentId === 2);
 
     expect(fiz.videoCount).toBe(3);
-    expect(fiz.postedWorkdays).toBe(2); // 1 қыркүйек + 6 қыркүйек (сенбі)
-    expect(fiz.totalWorkdays).toBe(30);
-    expect(fiz.auto.stability).toBe(0.7);
+    expect(fiz.postedWorkdays).toBe(2); // 1 қыркүйек + 5 қыркүйек (сенбі)
+    expect(fiz.totalWorkdays).toBe(26);
+    expect(mat.postedWorkdays).toBe(1);
+    expect(fiz.auto.stability).toBe(0.8);
     expect(fiz.auto.statistics).toBe(10);
     expect(fiz.viralCount).toBe(1);
     expect(fiz.crossCount).toBe(1);
     expect(fiz.teamCount).toBe(1);
     expect(fiz.suggestions).toEqual({ crossDept: 2, teamAccount: 0.7, bonus: 3 });
-    expect(fiz.total).toBe(10.7);
+    expect(fiz.total).toBe(10.8);
 
     expect(mat.suggestions.teamAccount).toBeNull();
-    expect(mat.total).toBe(Math.round((0.3 + 3 + 19) * 10) / 10);
+    expect(mat.total).toBe(Math.round((0.4 + 3 + 19) * 10) / 10);
     expect(rows.map((r) => r.place)).toEqual([1, 2]);
     expect(rows[0].departmentId).toBe(2);
   });
@@ -96,7 +99,7 @@ describe('ұпайлар', () => {
   it('тимлид түзеткен Тұрақтылық/Статистика рейтингке кіреді, auto өзгермейді', () => {
     const rows = S.buildLeaderboard({ departments, videos, window, overrides: { 1: { stability: 8, statistics: null } } });
     const fiz = rows.find((r) => r.departmentId === 1);
-    expect(fiz.auto).toEqual({ stability: 0.7, statistics: 10 });
+    expect(fiz.auto).toEqual({ stability: 0.8, statistics: 10 });
     expect(fiz.override).toEqual({ stability: 8, statistics: null });
     expect(fiz.scores).toEqual({ stability: 8, statistics: 10 });
     expect(fiz.total).toBe(18);

@@ -52,8 +52,8 @@ export function buildImageModel(data) {
   const winners = rows.filter((r) => r.place === 1);
   const runnerUp = rows.find((r) => r.place > 1) || null;
   const mostActive = rows.reduce((a, r) => (r.videos > (a?.videos || 0) ? r : a), null);
-  const daysLeft = isCurrent && data.allDays && data.window.workdays
-    ? Math.max(0, countDays(data.allDays.start, data.allDays.end) - data.window.workdays.length)
+  const daysLeft = isCurrent && data.allDays
+    ? Math.max(0, countDays(data.window.effectiveEnd, data.allDays.end) - 1)
     : null;
 
   // Айдың хиті — ең көп қаралған видео
