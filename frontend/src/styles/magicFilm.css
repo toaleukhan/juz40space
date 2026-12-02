@@ -1,0 +1,18 @@
+/* Кабинет шапкасының сиқырлы пленкасы */
+.mf { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.mf__beam { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right top; opacity: 1; filter: brightness(1.45) saturate(1.1); }
+.mf__film { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Жазудың астын қараңғылау — оқылымды болсын */
+.mf__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(4, 28, 33, .86) 0%, rgba(4, 28, 33, .55) 30%, transparent 56%), linear-gradient(180deg, rgba(4, 28, 33, .6), transparent 34%); }
+.tt-page .qz.tt.tt-hero:has(.mf) { min-height: 330px; background: #072a31; }
+.tt-page .qz.tt.tt-hero.is-tall:has(.mf) { min-height: 500px; }
+.tt-hero:has(.mf)::before, .tt-hero:has(.mf)::after { display: none; }
+/* Батырмалар кадрлардың үстінде де оқылсын */
+.tt-page .tt-hero:has(.mf) .tt-month, .tt-page .tt-hero:has(.mf) .tt-toolbar .qz-btn:not(.qz-btn--primary) { background: rgba(6, 40, 47, .82); border-color: rgba(134, 233, 213, .28); backdrop-filter: blur(10px); }
+@media (min-width: 761px) { .tt-hero:not(.is-tall) .mf__film { top: 60px; height: calc(100% - 40px); } }
+@media (max-width: 760px) {
+  .tt-page .qz.tt.tt-hero.is-tall:has(.mf) { min-height: 540px; }
+  .mf__film { top: auto; bottom: -20px; height: 340px; }
+  .mf__shade { background: linear-gradient(180deg, rgba(4, 28, 33, .82) 0%, rgba(4, 28, 33, .4) 50%, transparent 75%); }
+}
+@media (prefers-reduced-motion: reduce) { video.mf__beam { display: none; } }

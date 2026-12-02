@@ -7,7 +7,9 @@ import Overview from './Overview';
 import Dashboard from './Dashboard';
 import TopBar from './TopBar';
 import HeroSummary from './HeroSummary';
-import FilmStrips from '../../components/FilmStrips';
+import '../../styles/cinema.css';
+import CineBackdrop from '../../components/CineBackdrop';
+import MagicFilm from '../../components/MagicFilm';
 import { AvatarContext } from './avatarContext';
 import Grading from './Grading';
 import PostingCalendar from './PostingCalendar';
@@ -141,6 +143,8 @@ function MonthView({ month, thisMonth, tab, setParam }) {
 
   return (
     <AvatarContext.Provider value={avatars}>
+    <div className="cine">
+    <CineBackdrop />
     <div className="tt-page tt-page--hero">
       <TopBar
         tabs={data && !noDepts ? TABS : null}
@@ -152,7 +156,8 @@ function MonthView({ month, thisMonth, tab, setParam }) {
           { label: 'Apify токені', hint: 'Деректерді тарту лимиті', onClick: () => setApifyOpen(true) },
         ]}
       />
-      <section className="qz tt tt-hero">
+      <section className={`qz tt tt-hero${tab === 'home' || tab === 'rating' ? ' is-tall' : ''}`}>
+        {data && !noDepts && <MagicFilm videos={filmVideos} />}
         <div className="tt-hero__inner">
         <div className="qz-head">
           <div>
@@ -177,9 +182,6 @@ function MonthView({ month, thisMonth, tab, setParam }) {
         </div>
           {tab === 'rating' && data && !noDepts && data.leaderboard.length > 0 && <HeroSummary data={data} />}
         </div>
-        {data && !noDepts && filmVideos.length > 0 && (
-          <FilmStrips videos={filmVideos} single playable={false} className="th-film" />
-        )}
       </section>
       <main className="qz tt">
         {busy && (
@@ -236,6 +238,7 @@ function MonthView({ month, thisMonth, tab, setParam }) {
           />
         )}
       </main>
+    </div>
     </div>
     </AvatarContext.Provider>
   );
