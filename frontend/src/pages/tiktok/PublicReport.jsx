@@ -11,6 +11,20 @@ import '../../styles/juz40-font.css';
 import '../../styles/overview.css';
 import '../../styles/report.css';
 
+// Сервер бос болмаса (429, 5xx) немесе желі үзілсе, өзі 3 рет қайталайды.
+// Кідіріс кездейсоқ: бәрі қайтадан бір сәтте соқпасын.
+async function fetchRetry(url, wanted) {
+  for (let i = 0; ; i += 1) {
+    const r = await fetch(url).catch((e) => e);
+    const busy = r instanceof Error || r.status === 429 || r.status >= 500;
+    if (!busy || i === 3 || !wanted()) {
+      if (r instanceof Error) throw r;
+      return r;
+    }
+    await new Promise((ok) => setTimeout(ok, 1500 * 2 ** i * (0.7 + Math.random() * 0.6)));
+  }
+}
+
 // TikTok жарысының ашық есебі: /r/:token. Логинсіз, тек TikTok-та ашық
 // сандар — видео, қаралым, жариялау күндері, видеолардың сілтемелері.
 // Ұпай мен жюри бағасы мұнда жоқ. /r/:token#username — бірден сол бөлім.
@@ -29,7 +43,7 @@ export default function PublicReport() {
 
   useEffect(() => {
     let alive = true;
-    fetch(`${api.defaults.baseURL}/tiktok/public/report/${encodeURIComponent(token)}?month=${month}`)
+    fetchRetry(`${api.defaults.baseURL}/tiktok/public/report/${encodeURIComponent(token)}?month=${month}`, () => alive)
       .then(async (r) => {
         const body = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(body.error || 'Есепті ашу мүмкін болмады');

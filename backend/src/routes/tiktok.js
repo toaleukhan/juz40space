@@ -21,6 +21,7 @@ const pool = require('../config/db');
 const S = require('../tiktok/scoring');
 const apify = require('../tiktok/apify');
 const { computeInsights, generateAnalysis } = require('../tiktok/insights');
+const { coalesce, bytesCache } = require('../utils/coalesce');
 const { GeminiError } = require('../custdev/gemini');
 
 const RUN_STALE_MS = 20 * 60 * 1000; // одан ұзақ «running» болса — қайта іске қосуға рұқсат
@@ -59,8 +60,8 @@ const asyncRoute = (fn) => (req, res, next) => fn(req, res, next).catch((err) =>
 // Бөлімнің TikTok авасы. <img> сұранысы токен жібере алмайды, ал ава —
 // TikTok-тағы ашық ақпарат, сондықтан бұл жол авторизациясыз.
 router.get('/avatars/:id', asyncRoute(async (req, res) => {
-  const { rows } = await pool.query('SELECT avatar, avatar_type FROM tiktok_departments WHERE id = $1', [Number(req.params.id) || 0]);
-  const a = rows[0];
+  const id = Number(req.params.id) || 0;
+  const a = await avatarOnce(id, async () => (await pool.query('SELECT avatar, avatar_type FROM tiktok_departments WHERE id = $1', [id])).rows[0]);
   if (!a?.avatar) return res.status(404).end();
   res.set('Content-Type', a.avatar_type || 'image/jpeg');
   res.set('Cache-Control', 'public, max-age=604800, immutable'); // URL-де ?v= нұсқасы бар
@@ -69,11 +70,20 @@ router.get('/avatars/:id', asyncRoute(async (req, res) => {
   res.send(a.avatar);
 }));
 
+// Мұқаба өзгермейді, сондықтан жадта ұстаймыз (24 МБ-қа дейін).
+const coverCache = bytesCache(24 * 1024 * 1024);
+const coverOnce = coalesce();
+const avatarOnce = coalesce();
+const reportOnce = coalesce();
+
 // Видео мұқабасы — ава сияқты ашық ақпарат, <img> үшін авторизациясыз.
 router.get('/covers/:id', asyncRoute(async (req, res) => {
   const id = String(req.params.id || '').slice(0, 40);
-  const { rows } = await pool.query('SELECT cover, cover_type FROM tiktok_videos WHERE id = $1', [id]);
-  const c = rows[0];
+  const c = coverCache.get(id) || await coverOnce(id, async () => {
+    const { rows } = await pool.query('SELECT cover, cover_type FROM tiktok_videos WHERE id = $1', [id]);
+    if (rows[0]?.cover) coverCache.set(id, rows[0], rows[0].cover.length);
+    return rows[0];
+  });
   if (!c?.cover) return res.status(404).end();
   res.set('Content-Type', c.cover_type || 'image/jpeg');
   res.set('Cache-Control', 'public, max-age=2592000, immutable'); // видео мұқабасы өзгермейді
@@ -134,6 +144,13 @@ router.get('/public/report/:token', asyncRoute(async (req, res) => {
   const stored = await shareToken();
   if (!stored || !sameToken(req.params.token, stored)) return res.status(404).json({ error: 'Сілтеме жарамсыз немесе ескірген' });
   const month = S.isMonth(req.query.month) ? String(req.query.month) : S.currentMonth();
+  res.set('X-Robots-Tag', 'noindex');
+  const report = await reportOnce(month, () => buildReport(month));
+  res.set('Cache-Control', 'private, max-age=60');
+  res.json(report);
+}));
+
+async function buildReport(month) {
   const window = S.scoringWindow(month);
   const { depts, videos, jury, overrides } = await loadMonth(month);
   const competing = depts.filter((d) => !d.is_team_account && d.active)
@@ -164,15 +181,13 @@ router.get('/public/report/:token', asyncRoute(async (req, res) => {
       url: v.url, hasCover: v.hasCover,
     })),
   })).sort((a, b) => b.totalViews - a.totalViews || a.name.localeCompare(b.name));
-  res.set('Cache-Control', 'private, max-age=60');
-  res.set('X-Robots-Tag', 'noindex');
   if (finished) departments.sort((a, b) => a.result.place - b.result.place || b.totalViews - a.totalViews);
-  res.json({
+  return {
     month, isCurrent: window.isCurrent, finished, workdays: window.workdays.length,
     totals: { videos: departments.reduce((a, d) => a + d.videoCount, 0), views: departments.reduce((a, d) => a + d.totalViews, 0) },
     departments,
-  });
-}));
+  };
+}
 
 // Бөлімдердің TikTok парақшалары (кіру беті мен Google үшін) — тек атауы,
 // @username және TikTok сілтемесі: бәрі TikTok-та ашық.
