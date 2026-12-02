@@ -69,7 +69,7 @@ export default function Dashboard({ data, month, onTab, onImage }) {
             <small>{monthLabel(prev.month)} қорытындысы</small>
             <b>{prevWinners.slice(0, 3).map((w) => w.name).join(', ')}{prevWinners.length > 3 ? ` +${prevWinners.length - 3} бөлім` : ''} — {r1(prevWinners[0].total)} ұпай</b>
           </div>
-          <button type="button" className="db-btn" onClick={() => onImage(prev)}>Суретін алу</button>
+          <button type="button" className="db-btn" onClick={() => onImage(prev)}>Видео мен сурет</button>
         </section>
       )}
 

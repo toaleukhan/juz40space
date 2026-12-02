@@ -15,7 +15,7 @@ const C = {
   muted: '#6b7079', faint: '#8a8f98', line: '#e6e8ec', line2: '#d9dde3', white: '#FFFFFF',
 };
 const FONT = "'JUZ40', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif";
-const font = (weight, size) => `${weight} ${size}px ${FONT}`;
+export const font = (weight, size) => `${weight} ${size}px ${FONT}`;
 const r1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
 
 // 48200 → 48.2K, 1500000 → 1.5M, 86000 → 86K (сурет үшін нүктемен)
@@ -90,10 +90,20 @@ export function buildImageModel(data) {
   };
 }
 
+// Сурет пен видеоға ортақ сөздер
+export const labelOf = (model) => (model.isCurrent ? 'ҚАЗІРГІ КӨШБАСШЫ' : 'АЙДЫҢ ЖЕҢІМПАЗЫ');
+export function blurbOf(model) {
+  if (!model.winners.length) return 'Бұл айда әзірге видео жоқ.';
+  if (!model.isCurrent) return 'TikTok платформасында жоғары нәтиже көрсетіп, шығармашылық пен табандылық танытқаны үшін марапатталады!';
+  return model.daysLeft
+    ? `Ай соңына ${model.daysLeft} күн қалды — көшбасшылық әлі өзгеруі мүмкін!`
+    : 'Ай соңына санаулы сағат қалды — нәтиже жақында белгілі болады!';
+}
+
 /* ───────────── сызу көмекшілері ───────────── */
 
 // Әріп аралығы бар мәтін (ортаға туралағанда соңғы аралықты есепке алады)
-function spaced(ctx, text, x, y, spacing) {
+export function spaced(ctx, text, x, y, spacing) {
   if ('letterSpacing' in ctx) {
     ctx.letterSpacing = `${spacing}px`;
     const shift = ctx.textAlign === 'center' ? spacing / 2 : 0;
@@ -104,14 +114,14 @@ function spaced(ctx, text, x, y, spacing) {
   ctx.fillText(text, x, y);
 }
 
-function fit(ctx, text, maxW) {
+export function fit(ctx, text, maxW) {
   if (ctx.measureText(text).width <= maxW) return text;
   let t = text;
   while (t.length > 1 && ctx.measureText(`${t}…`).width > maxW) t = t.slice(0, -1);
   return `${t}…`;
 }
 
-function wrap(ctx, text, maxW) {
+export function wrap(ctx, text, maxW) {
   const lines = [];
   let line = '';
   for (const w of text.split(/\s+/)) {
@@ -122,7 +132,7 @@ function wrap(ctx, text, maxW) {
   return lines;
 }
 
-function roundRect(ctx, x, y, w, h, r) {
+export function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   if (ctx.roundRect) ctx.roundRect(x, y, w, h, r);
   else {
@@ -141,7 +151,7 @@ function card(ctx, x, y, w, h) {
 }
 
 // JUZ40 «4» белгісі (логотиптегі пішін)
-const FOUR = 'M159.231 47.9983H132.185L165.13 14.4824V0H117.949V12.0008H150.894L119.679 43.7573C118.574 44.8811 117.949 46.4067 117.949 47.9983V54.675C117.949 57.6142 120.293 59.9992 123.183 59.9992H159.231V72H171.028V36.0025H159.231V48.0034V47.9983Z';
+export const FOUR = 'M159.231 47.9983H132.185L165.13 14.4824V0H117.949V12.0008H150.894L119.679 43.7573C118.574 44.8811 117.949 46.4067 117.949 47.9983V54.675C117.949 57.6142 120.293 59.9992 123.183 59.9992H159.231V72H171.028V36.0025H159.231V48.0034V47.9983Z';
 
 function background(ctx, W, H) {
   const g = ctx.createLinearGradient(0, 0, W, H);
@@ -180,7 +190,7 @@ function background(ctx, W, H) {
 }
 
 // Алтын кубок (viewBox 0 0 120 130)
-function trophy(ctx, x, y, w) {
+export function trophy(ctx, x, y, w) {
   const s = w / 120;
   ctx.save();
   ctx.translate(x, y); ctx.scale(s, s);
@@ -225,12 +235,8 @@ export function drawRanking(ctx, model, logo = null) {
   const more = all.length - names.length;
   const nSize = names.length > 3 ? 54 : 68;
   const nLine = nSize * 1.08;
-  const label = model.isCurrent ? 'ҚАЗІРГІ КӨШБАСШЫ' : 'АЙДЫҢ ЖЕҢІМПАЗЫ';
-  const blurb = !names.length
-    ? 'Бұл айда әзірге видео жоқ.'
-    : model.isCurrent
-      ? (model.daysLeft ? `Ай соңына ${model.daysLeft} күн қалды — көшбасшылық әлі өзгеруі мүмкін!` : 'Ай соңына санаулы сағат қалды — нәтиже жақында белгілі болады!')
-      : 'TikTok платформасында жоғары нәтиже көрсетіп, шығармашылық пен табандылық танытқаны үшін марапатталады!';
+  const label = labelOf(model);
+  const blurb = blurbOf(model);
 
   ctx.font = font(500, 36);
   const blurbLines = wrap(ctx, blurb, CW - 120);
@@ -317,17 +323,28 @@ export function drawRanking(ctx, model, logo = null) {
   ctx.textBaseline = 'alphabetic';
 }
 
-// Браузерде: JUZ40 қарпі жүктелгенін күтіп, PNG Blob қайтарады.
-export async function renderRankingPng(model, scale = 2) {
+// Сурет; жүктелмесе — null
+export function loadImage(src, cors = false) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    if (cors) img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+// JUZ40 қарпі мен ақ логотип
+export async function loadBrand() {
   try {
     await Promise.all([400, 500, 700].map((w) => document.fonts?.load(`${w} 40px JUZ40`, 'ҚазанӘіңғүұқөһ1')));
   } catch { /* қаріп жүктелмесе — жүйелік қаріппен салынады */ }
-  const logo = await new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => resolve(null);
-    img.src = mediaLogoWhite;
-  });
+  return loadImage(mediaLogoWhite);
+}
+
+// Браузерде: JUZ40 қарпі жүктелгенін күтіп, PNG Blob қайтарады.
+export async function renderRankingPng(model, scale = 2) {
+  const logo = await loadBrand();
   const canvas = document.createElement('canvas');
   canvas.width = IMG_W * scale;
   canvas.height = IMG_H * scale;
