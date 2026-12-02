@@ -1,0 +1,46 @@
+/* JuzMedia кабинеті: қараңғы кино шапка ашық бетке градиентпен сіңеді,
+   беттің артында жеңіл кино детальдар тұрады (CineBackdrop). */
+.cine { position: relative; min-height: 100vh; background: #f3f6f7; isolation: isolate; }
+.cine .tt-page { background: none; position: relative; }
+.cine .tt-page .qz.tt:not(.tt-hero) { background: none; position: relative; }
+.cine .tt-page .qz.tt.tt-hero:has(.mf) { background: none; overflow: visible; }
+/* Шапканың асты: қараңғы → бирюза → ашық */
+.cine .mf {
+  bottom: -130px; background: linear-gradient(180deg, #051d24 0%, #07303a 52%, #14606b 76%, #58b3ad 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 58%, rgba(0, 0, 0, .86) 66%, rgba(0, 0, 0, .55) 77%, rgba(0, 0, 0, .22) 89%, transparent);
+  mask-image: linear-gradient(180deg, #000 58%, rgba(0, 0, 0, .86) 66%, rgba(0, 0, 0, .55) 77%, rgba(0, 0, 0, .22) 89%, transparent);
+}
+.cine .mf__beam { height: calc(100% - 130px); -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent); mask-image: linear-gradient(180deg, #000 60%, transparent); }
+.cine .mf__shade { bottom: 130px; }
+@media (min-width: 761px) {
+  .cine .mf__film { height: calc(100% - 130px); }
+  .cine .tt-hero:not(.is-tall) .mf__film { height: calc(100% - 170px); }
+}
+@media (max-width: 760px) {
+  .cine .mf__film { bottom: 120px; }
+  .cine .tt-page .qz.tt.tt-hero.is-tall:has(.th-lead) { min-height: 720px; }
+}
+.cine main.qz.tt { padding-top: 118px; }
+@media (min-width: 761px) {
+  .cine .tt-hero .th-lead { flex-direction: column; align-items: flex-start; gap: 18px; max-width: 48%; }
+}
+/* Карталар сәл мөлдір шыны: арты көрінеді, жазуы оқылады */
+.cine .tt-page .qz.tt .qz-card, .cine .tt-page .qz.tt .ov-card, .cine .tt-page .db-kpi, .cine .tt-page .db-left {
+  background: rgba(255, 255, 255, .86); backdrop-filter: blur(5px); border-color: rgba(27, 110, 126, .13);
+  box-shadow: 0 1px 2px rgba(7, 48, 58, .04), 0 10px 30px rgba(7, 48, 58, .06);
+}
+
+/* Артқы детальдар */
+.cb { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.cb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cb path { fill: none; }
+.cb__edge { stroke: #b5d7d7; stroke-width: 130; }
+.cb__body { stroke: #e6f0f1; stroke-width: 127; }
+.cb__holes { stroke: #c9e2e2; stroke-width: 116; stroke-dasharray: 9 15; animation: cb-run 5s linear infinite; }
+.cb__mid { stroke: #e6f0f1; stroke-width: 96; }
+.cb__cells { stroke: #c3dfdf; stroke-width: 88; stroke-dasharray: 2.5 93.5; animation: cb-run 20s linear infinite; }
+@keyframes cb-run { to { stroke-dashoffset: -96; } }
+@media (prefers-reduced-motion: reduce) { .cb * { animation: none !important; } }
+/* Қабаттардың шеті жік болып көрінбесін */
+.cine .mf__shade, .cine .mf__film { -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent); mask-image: linear-gradient(180deg, #000 62%, transparent); }
+.cine .db-hello small, .cine .db-hint { color: #4b6b72; }
