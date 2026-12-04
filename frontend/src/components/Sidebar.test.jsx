@@ -1,58 +1,50 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
-import Sidebar, { RAIL_WIDTH, RAIL_WIDTH_EXPANDED } from './Sidebar';
+import Sidebar from './Sidebar';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-// Бөлімге басқанда бет ауысып, Sidebar қайта mount болады. Тінтуір әлі
-// панель үстінде тұрса — панель ашық қалуы керек (бұрын бірден жабылатын).
-describe('Sidebar ашылу/жабылу', () => {
+// Жоғарғы панель: рөлге қарай сілтемелер, белсенді бөлім, бөлімнің шапкасы.
+describe('Жоғарғы панель мен шапка', () => {
   let host;
   let root;
-  const mount = () => act(() => {
-    root = createRoot(host);
-    root.render(createElement(MemoryRouter, null, createElement(Sidebar)));
-  });
-  const panel = () => host.querySelector('aside');
-  const widthOf = () => parseInt(panel().style.width, 10);
-  const fire = (el, type) => act(() => { el.dispatchEvent(new MouseEvent(type, { bubbles: type !== 'mouseleave' && type !== 'mouseenter' })); });
+  const mount = (path, user) => {
+    localStorage.setItem('user', JSON.stringify(user));
+    act(() => {
+      root = createRoot(host);
+      root.render(createElement(MemoryRouter, { initialEntries: [path] }, createElement(Sidebar)));
+    });
+  };
+  const labels = () => [...host.querySelectorAll('.js-nav a')].map((a) => a.textContent);
 
   beforeEach(() => {
-    vi.useFakeTimers();
-    Object.defineProperty(window, 'innerWidth', { value: 1440, configurable: true });
-    window.matchMedia = window.matchMedia || (() => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
     host = document.createElement('div');
     document.body.appendChild(host);
   });
   afterEach(() => {
     act(() => root.unmount());
     host.remove();
-    vi.useRealTimers();
+    localStorage.clear();
   });
 
-  it('тінтуір келгенде ашылады, кеткенде сәл кешігіп жабылады', () => {
-    mount();
-    expect(widthOf()).toBe(RAIL_WIDTH);
-    fire(panel(), 'mouseover');
-    expect(widthOf()).toBe(RAIL_WIDTH_EXPANDED);
-    fire(panel(), 'mouseout');
-    expect(widthOf()).toBe(RAIL_WIDTH_EXPANDED);
-    act(() => { vi.advanceTimersByTime(200); });
-    expect(widthOf()).toBe(RAIL_WIDTH);
+  it('басқарушыға барлық бөлім көрінеді, белсендісі белгіленеді', () => {
+    mount('/curators', { role: 'admin', fullName: 'Толеухан Жеңіс' });
+    expect(labels()).toEqual(['Кесте', 'СТ жазбалар', 'Кураторлар', 'Дэшборд', 'Викторина', 'CustDev']);
+    expect(host.querySelector('.js-nav a.is-on').textContent).toBe('Кураторлар');
+    expect(host.querySelector('.js-hero h1').textContent).toBe('Кураторлар базасы');
+    expect(host.querySelector('.js-hero__eyebrow').textContent).toBe('Сәлем, Жеңіс');
   });
 
-  it('бет ауысқанда (қайта mount) тінтуір үстінде болса — ашық қалады', () => {
-    mount();
-    fire(panel(), 'mouseover');
-    expect(widthOf()).toBe(RAIL_WIDTH_EXPANDED);
-    act(() => root.unmount());
-    mount();
-    expect(widthOf()).toBe(RAIL_WIDTH_EXPANDED);
-    // тінтуір шынымен сыртта қозғалса — жабылады
-    act(() => { document.body.dispatchEvent(new MouseEvent('mousemove', { bubbles: true })); });
-    act(() => { vi.advanceTimersByTime(200); });
-    expect(widthOf()).toBe(RAIL_WIDTH);
+  it('мұғалімге тек өз кестесі мен викторина', () => {
+    mount('/my-schedule', { role: 'teacher', fullName: 'Ахметов Ерлан' });
+    expect(labels()).toEqual(['Менің кестем', 'Викторина']);
+    expect(host.querySelector('.js-hero h1').textContent).toBe('Менің кестем');
+  });
+
+  it('СТ сілтемесі query-мен болса да белсенді болады', () => {
+    mount('/st-recordings', { role: 'curator', fullName: 'Хидирова Фатима', subject: 'ФИЗ', streamId: '01' });
+    expect(host.querySelector('.js-nav a.is-on').textContent).toBe('СТ запись');
   });
 });
