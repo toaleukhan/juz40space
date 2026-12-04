@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { LOGO_PATHS, LOGO_VIEWBOX } from '../utils/juz40LogoPaths';
-import { allMascots } from '../utils/subjectMascot';
 import '../styles/juz40-font.css';
 import '../styles/welcome.css';
 
@@ -10,6 +9,10 @@ import '../styles/welcome.css';
 // контурына орналасады. Логотип жарқырап толады, маскоттар кішкентай
 // жұлдызға айналады, астында «Қош келдіңіз» шығады. Басса немесе Enter
 // баса салса, бірден кабинетке өтеді.
+
+// Анимацияға арнайы кішірейтілген маскоттар (200px): 13 үлкен суретті
+// жылжыту телефонда қатып қалатын.
+const allMascots = Object.values(import.meta.glob('../assets/subjects/small/*.webp', { eager: true, query: '?url', import: 'default' }));
 
 const T = { show: 80, gather: 1300, lines: 1900, logo: 2900, hello: 3500, out: 5600, done: 6100 };
 
@@ -76,19 +79,27 @@ export default function WelcomeIntro({ name = '', onDone }) {
       finished.current = true;
       onDone?.();
     };
-    const steps = reduce
+    let timers = [];
+    let alive = true;
+    const run = () => {
+      if (!alive) return;
+      const steps = reduce
       ? [[1600, 'out'], [2000, 'done']]
       : [[T.show, 'show'], [T.gather, 'gather'], [T.lines, 'lines'], [T.logo, 'logo'], [T.hello, 'hello'], [T.out, 'out'], [T.done, 'done']];
-    const timers = steps.map(([ms, p]) => setTimeout(() => (p === 'done' ? finish() : setPhase(p)), ms));
+      timers = steps.map(([ms, p]) => setTimeout(() => (p === 'done' ? finish() : setPhase(p)), ms));
+    };
+    // Суреттер толық ашылмай басталса, алғашқы секунд қатып қалады
+    const ready = allMascots.map((src) => { const im = new Image(); im.src = src; return im.decode?.().catch(() => {}); });
+    Promise.race([Promise.all(ready), new Promise((r) => { setTimeout(r, 1200); })]).then(run);
     const key = (e) => { if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') finish(); };
     window.addEventListener('keydown', key);
-    return () => { timers.forEach(clearTimeout); window.removeEventListener('keydown', key); };
+    return () => { alive = false; timers.forEach(clearTimeout); window.removeEventListener('keydown', key); };
   }, [onDone, reduce]);
 
   const order = ['start', 'show', 'gather', 'lines', 'logo', 'hello', 'out'];
   const at = (p) => order.indexOf(phase) >= order.indexOf(p);
 
-  const sky = useMemo(() => Array.from({ length: 110 }, (_, i) => ({
+  const sky = useMemo(() => Array.from({ length: 70 }, (_, i) => ({
     left: `${rand(i, 1) * 100}%`, top: `${rand(i, 2) * 100}%`,
     s: rand(i, 3) < 0.15 ? 3 : rand(i, 3) < 0.5 ? 2 : 1, d: `${rand(i, 4) * 4}s`,
   })), []);
@@ -107,6 +118,9 @@ export default function WelcomeIntro({ name = '', onDone }) {
         ))}
       </div>
 
+      <span className={`wi-halo${at('hello') ? ' is-on' : ''}`} aria-hidden="true"
+        style={{ left: ox - 60, top: oy - 60, width: LOGO_VIEWBOX.w * scale + 120, height: LOGO_VIEWBOX.h * scale + 120 }} />
+
       <svg className="wi-svg" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
         <defs>
           <linearGradient id="wi-line" x1="0" x2="1">
@@ -118,18 +132,14 @@ export default function WelcomeIntro({ name = '', onDone }) {
             <stop offset="0" stopColor="#ffffff" />
             <stop offset="1" stopColor="#bdf3ea" />
           </linearGradient>
-          <filter id="wi-glow" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="3.5" result="b" />
-            <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-          </filter>
         </defs>
 
-        {anchors && (
-          <polyline className={`wi-lines${at('lines') ? ' is-on' : ''}${at('logo') ? ' is-fade' : ''}`}
-            points={linePts} pathLength="1" fill="none" stroke="url(#wi-line)" filter="url(#wi-glow)" />
-        )}
+        {anchors && ['wi-lines wi-lines--glow', 'wi-lines'].map((c) => (
+          <polyline key={c} className={`${c}${at('lines') ? ' is-on' : ''}${at('logo') ? ' is-fade' : ''}`}
+            points={linePts} pathLength="1" fill="none" stroke="url(#wi-line)" />
+        ))}
 
-        <g transform={`translate(${ox} ${oy}) scale(${scale})`} filter="url(#wi-glow)">
+        <g transform={`translate(${ox} ${oy}) scale(${scale})`}>
           {LOGO_PATHS.map((d, i) => (
             <path key={d.slice(0, 20)} ref={(el) => { pathRefs.current[i] = el; }} d={d} fillRule="evenodd"
               pathLength="1" strokeWidth={1.7 / scale}
