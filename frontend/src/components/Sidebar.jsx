@@ -22,7 +22,9 @@ const REMOTE = {
   st: `${HF}hf_20261204_160341_1917dfbf-31d8-4f97-9679-be2437bd4512.mp4`,
   hello: `${HF}hf_20261204_155510_dc86a23f-804a-4a41-bb69-704052fc70a0.mp4`,
 };
-const clip = (name) => CLIPS[`../assets/hero/mascots/${name}.mp4`] || REMOTE[name] || null;
+const own = (name) => CLIPS[`../assets/hero/mascots/${name}.mp4`] || REMOTE[name] || null;
+// Бөлімнің өз видеосы әлі жоқ болса, сәлемдесетін жұлдыз шығады
+const clip = (name) => own(name) || own('hello');
 const poster = (name) => POSTERS[`../assets/hero/mascots/${name}.jpg`] || null;
 
 // Жол → шапканың мазмұны. Ең ұзын сәйкестік жеңеді.
