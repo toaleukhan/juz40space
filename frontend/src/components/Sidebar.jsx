@@ -149,6 +149,12 @@ export default function Sidebar() {
 
       <section className="js-hero">
         <HeroSky />
+        <svg className="js-hero__con" viewBox="0 0 300 120" aria-hidden="true">
+          <polyline points="10,96 70,40 130,70 196,18 250,58 292,26" />
+          {[[10, 96], [70, 40], [130, 70], [196, 18], [250, 58], [292, 26]].map(([x, y], i) => (
+            <circle key={x} cx={x} cy={y} r={i === 3 ? 5 : 3.4} style={{ animationDelay: `${0.4 + i * 0.32}s` }} />
+          ))}
+        </svg>
         <span className="js-hero__shade" />
         <div className="js-hero__inner" key={pathname}>
           <span className="js-hero__eyebrow"><Star />{firstName ? `Сәлем, ${firstName}` : 'JUZ40 Space'}</span>

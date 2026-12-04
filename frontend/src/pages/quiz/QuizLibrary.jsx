@@ -82,8 +82,7 @@ export default function QuizLibrary() {
       <main className="qz">
         <div className="qz-head">
           <div>
-            <div className="qz-eyebrow">JUZ40 · ВИКТОРИНА</div>
-            <h1 className="qz-title">Викториналар</h1>
+            <h2 className="qz-title">Менің викториналарым</h2>
           </div>
           <Link to="/quizzes/new" className="qz-btn qz-btn--primary">Жаңа викторина</Link>
         </div>

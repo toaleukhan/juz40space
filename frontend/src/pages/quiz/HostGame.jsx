@@ -13,7 +13,7 @@ import { badgeFor } from '../../components/quiz/gameFx';
 import { formatScore } from '../../components/quiz/answerMeta';
 import { exportResultsXlsx } from '../../utils/quizExport';
 import { mascotFor, winnerMascot } from '../../utils/subjectMascot';
-import juz40Logo from '../../assets/juz40-logo.png';
+import BrandMark from '../../components/quiz/BrandMark';
 import '../../styles/game.css';
 
 // Хостың экраны: Meet-те бөлісіледі. Сондықтан бұл жерде «дұрыс жауап»
@@ -101,7 +101,7 @@ export default function HostGame() {
           <div className="qg-msg">
             <h1>Ойын табылмады</h1>
             <p>Ол жойылған немесе сізге тиесілі емес.</p>
-            <Link className="qg-btn qg-btn--gold" to="/quizzes">Викториналарға оралу</Link>
+            <Link className="qg-btn qg-btn--gold" to="/quizzes">Шоқжұлдызға оралу</Link>
           </div>
         ) : (
           <p className="qg-dim">Ойын жүктелуде<Dots /></p>
@@ -124,13 +124,12 @@ export default function HostGame() {
 
   return (
     <div className="qg">
-      {scene && <Backdrop />}
+      <Backdrop calm={!scene} />
       <ConnectionBanner conn={conn} />
 
       <header className="qg-top">
-        <Link to="/quizzes" className="qg-brand" aria-label="Викториналарға оралу">
-          <img src={juz40Logo} alt="" />
-          <span>JUZ40</span>
+        <Link to="/quizzes" className="qg-brand" aria-label="Шоқжұлдызға оралу">
+          <BrandMark />
         </Link>
         <div className="qg-top__title">{view.title}</div>
         <div className="qg-top__right">
@@ -168,7 +167,7 @@ export default function HostGame() {
               <p className="qg-or"><span>немесе</span></p>
 
               <p className="qg-step"><span className="qg-step__n">1</span>Телефоннан ашыңыз</p>
-              <p className="qg-joincard__url">{joinHost}/play</p>
+              <p className="qg-joincard__url" style={{ '--len': `${joinHost.length + 5}` }}>{joinHost}/play</p>
               <p className="qg-step"><span className="qg-step__n">2</span>PIN-кодты енгізіңіз</p>
               <div className="qg-pin" aria-label={`PIN ${view.pin.split('').join(' ')}`}>
                 {view.pin.split('').map((d, i) => (
@@ -319,7 +318,7 @@ export default function HostGame() {
         {view.status === 'leaderboard' && view.leaderboard && (
           <div className="qg-stage qg-stage--narrow">
             <p className="qg-eyebrow">Рейтинг · {view.index + 1} / {view.total}</p>
-            <h1 className="qg-title">Көшбасшылар</h1>
+            <h1 className="qg-title">Ең жарық жұлдыздар</h1>
             <LeaderboardList entries={view.leaderboard} />
             <div className="qg-actions">
               <button type="button" className="qg-btn qg-btn--gold" disabled={busy} onClick={next}>{nextLabel}</button>
@@ -359,7 +358,7 @@ export default function HostGame() {
                 {exporting ? 'Дайындалуда…' : 'Нәтижені жүктеу (.xlsx)'}
               </button>
               <Link className="qg-btn qg-btn--ghost" to={`/games/${id}/results`}>Толық нәтиже</Link>
-              <Link className="qg-btn qg-btn--ghost" to="/quizzes">Викториналарға оралу</Link>
+              <Link className="qg-btn qg-btn--ghost" to="/quizzes">Шоқжұлдызға оралу</Link>
             </div>
           </div>
         )}

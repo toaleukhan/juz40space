@@ -384,3 +384,113 @@ button.qg-tile:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   .qg *, .qg *::before, .qg *::after { animation: none !important; transition-duration: .001ms !important; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   ШОҚЖҰЛДЫЗ: өз визуалды тілі (жоғарыдағы негіздің үстінен)
+
+   Түнгі аспан, жыпылықтайтын жұлдыздар, алтын шоқжұлдыз сызықтары.
+   Жауап белгілері: сәулесінің саны әртүрлі 4 жұлдыз (shapes.jsx).
+   Кіргендегі «Қош келдіңіз» анимациясымен бір әлем.
+   ═══════════════════════════════════════════════════════════════════ */
+.qg {
+  --qg-bg: #071426;
+  --qg-deep: #0c2140;
+  --qg-tint: rgba(255, 255, 255, .09);
+  --qg-line: rgba(255, 255, 255, .2);
+  --qg-glass: rgba(255, 255, 255, .06);
+  --qg-glass-line: rgba(255, 255, 255, .12);
+  --qg-teal: #7ff0e0;
+  --qg-gold-ink: #241a00;
+  --qg-ink: #0d1b2e;
+  --qg-card-soft: #6b7487;
+  --qg-a: #ff5d73; --qg-a-edge: #c23a52;
+  --qg-b: #2f8cff; --qg-b-edge: #1d63c4;
+  --qg-c: #ffbf2e; --qg-c-edge: #c88a00;
+  --qg-d: #8f6bff; --qg-d-edge: #6247d1;
+  background:
+    radial-gradient(900px 520px at 85% -10%, rgba(143, 107, 255, .22), transparent 65%),
+    radial-gradient(1000px 640px at 10% 110%, rgba(32, 160, 170, .22), transparent 62%),
+    radial-gradient(700px 420px at 50% 45%, rgba(255, 197, 61, .05), transparent 70%),
+    var(--qg-bg);
+}
+.qg-title, .qg-crowd__head h2, .qg-count__n, .qg-final-rank, .qg-pcenter h1, .qg-result h1 { font-family: 'JUZ40', 'Inter', system-ui, sans-serif; }
+
+/* аспан */
+.qg-bg__star { position: absolute; border-radius: 50%; background: #fff; opacity: .4; animation: qg-twinkle 4.2s ease-in-out infinite; will-change: opacity; }
+@keyframes qg-twinkle { 0%, 100% { opacity: .12; } 50% { opacity: .9; } }
+.qg-bg__con { position: absolute; height: auto; overflow: visible; opacity: .5; animation: qg-con 26s ease-in-out var(--d, 0s) infinite alternate; }
+.qg-bg__con polyline { fill: none; stroke: #ffe08a; stroke-width: 1; stroke-dasharray: 3 4; opacity: .55; }
+.qg-bg__con circle { fill: #ffe08a; filter: drop-shadow(0 0 4px rgba(255, 224, 138, .9)); }
+@keyframes qg-con { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(24px, -18px, 0); } }
+
+/* белгі */
+.qg-brand { color: #fff; letter-spacing: 0; font-weight: 700; }
+.qg-mark { display: inline-flex; align-items: center; gap: 10px; color: var(--qg-gold); }
+.qg-mark svg { width: 38px; height: 27px; fill: currentColor; filter: drop-shadow(0 0 6px rgba(255, 197, 61, .55)); }
+.qg-mark__txt { display: flex; flex-direction: column; line-height: 1.05; }
+.qg-mark__txt b { font: 700 18px 'JUZ40', 'Inter', system-ui, sans-serif; color: #fff; letter-spacing: -.01em; }
+.qg-mark__txt small { font-size: 10.5px; font-weight: 700; letter-spacing: .2em; color: var(--qg-teal); }
+.qg-pill { background: var(--qg-glass); border: 1px solid var(--qg-glass-line); }
+.qg-pill--gold { border-color: transparent; }
+.qg-eyebrow { color: var(--qg-teal); }
+
+/* батырмалар */
+.qg-btn { background: var(--qg-glass); border: 1px solid var(--qg-glass-line); box-shadow: 0 4px 0 rgba(0, 0, 0, .35); }
+.qg-btn--gold { border: 0; background: var(--qg-gold); color: var(--qg-gold-ink); box-shadow: 0 4px 0 var(--qg-gold-edge), 0 0 26px rgba(255, 197, 61, .25); }
+.qg-btn--ghost { background: transparent; border: 1.5px solid var(--qg-line); }
+.qg-btn--soft { background: #f3efe4; border: 0; color: var(--qg-ink); box-shadow: 0 3px 0 #ddd3bb; }
+.qg-btn:disabled { opacity: 1; filter: none; background: rgba(255, 255, 255, .07); color: rgba(255, 255, 255, .45); box-shadow: none; border: 1px dashed rgba(255, 255, 255, .22); }
+
+/* күту залы: қосылу картасы */
+.qg-joincard { background: #fffdf7; box-shadow: 0 0 0 1px rgba(255, 224, 138, .35), 0 24px 60px rgba(0, 0, 0, .45), 0 0 80px rgba(255, 197, 61, .08); }
+.qg-qrblock { background: #f5f0e3; }
+.qg-qr { box-shadow: 0 3px 0 #ddd3bb; }
+.qg-or::before, .qg-or::after { background: #ece4cf; }
+.qg-step__n { background: var(--qg-ink); }
+.qg-joincard__url { font-size: clamp(16px, calc(150cqw / var(--len, 16)), 42px); overflow-wrap: normal; word-break: break-all; }
+.qg-pin__d { background: #f3efe4; box-shadow: 0 5px 0 #ddd3bb; font-family: 'JUZ40', 'Inter', system-ui, sans-serif; }
+
+/* ойыншылар: әрқайсысы аспанға шыққан жұлдыз */
+.qg-chip { background: var(--qg-glass); border: 1px solid color-mix(in srgb, var(--c) 55%, transparent); box-shadow: 0 0 18px color-mix(in srgb, var(--c) 22%, transparent); color: #fff; font-weight: 700; }
+.qg-chip--c { color: #fff; }
+.qg-chip .qg-badge { background: var(--c); color: #fff; box-shadow: 0 0 10px var(--c); }
+.qg-chip--c .qg-badge { color: var(--qg-gold-ink); }
+.qg-chip__x { background: rgba(255, 255, 255, .12); }
+.qg-empty p { font-family: 'JUZ40', 'Inter', system-ui, sans-serif; }
+
+/* сұрақ */
+.qg-timer__track { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px var(--qg-glass-line); }
+.qg-timer__fill { background: linear-gradient(90deg, #ffe08a, var(--qg-gold)); box-shadow: 0 0 14px rgba(255, 197, 61, .5); }
+.qg-timer__secs { background: var(--qg-glass); border: 1px solid var(--qg-glass-line); }
+.qg-count__track { stroke: rgba(255, 255, 255, .1); }
+.qg-count__arc { filter: drop-shadow(0 0 8px rgba(255, 197, 61, .7)); }
+.qg-tile { border-radius: 22px; box-shadow: 0 7px 0 var(--te), inset 0 1px 0 rgba(255, 255, 255, .25); }
+.qg-tile__shape { border-radius: 50%; background: rgba(255, 255, 255, .18); color: #fff; }
+.qg-tile--c .qg-tile__shape { background: rgba(36, 26, 0, .12); color: var(--qg-gold-ink); }
+.qg-tile.is-correct { box-shadow: 0 7px 0 var(--te), 0 0 0 4px #ffe08a, 0 0 40px 8px rgba(255, 224, 138, .45); }
+.qg-tile.is-dim { filter: saturate(.2) brightness(.55); }
+
+/* рейтинг: аспандағы жарық жолақтар */
+.qg-board__row { background: var(--qg-glass); border: 1px solid var(--qg-glass-line); color: #fff; box-shadow: none; }
+.qg-board__row:nth-child(1) { border-color: rgba(255, 197, 61, .6); box-shadow: 0 0 28px rgba(255, 197, 61, .18); }
+.qg-board__rank { background: rgba(255, 255, 255, .1); color: #fff; }
+.qg-board__row:nth-child(1) .qg-board__rank { background: var(--qg-gold); color: var(--qg-gold-ink); }
+.qg-board__row:nth-child(2) .qg-board__rank { background: #dfe6f0; color: var(--qg-ink); }
+.qg-board__row:nth-child(3) .qg-board__rank { background: #f0b07c; color: var(--qg-ink); }
+.qg-board__delta { background: rgba(127, 240, 224, .14); color: var(--qg-teal); }
+.qg-move.is-up { color: var(--qg-teal); } .qg-move.is-down { color: #ff8a9a; }
+.qg-streak { background: rgba(255, 197, 61, .16); color: #ffd36b; }
+.qg-table__row { background: var(--qg-glass); border: 1px solid var(--qg-glass-line); color: #fff; box-shadow: none; }
+
+/* финал: тұғырлар жұлдызды жарықпен */
+.qg-podium__block { box-shadow: inset 0 6px 0 rgba(255, 255, 255, .45), 0 0 30px rgba(255, 255, 255, .08); background: #dfe6f0; }
+.qg-podium__col.is-r1 .qg-podium__block { box-shadow: inset 0 6px 0 rgba(255, 255, 255, .5), 0 0 50px rgba(255, 197, 61, .4); }
+.qg-podium__col.is-r3 .qg-podium__block { background: #f0b07c; }
+.qg-confetti__p { border-radius: 50%; }
+
+/* ойыншы экрандары */
+.qg-ptop__nick { background: var(--qg-glass); border: 1px solid var(--qg-glass-line); }
+.qg-nickpill { background: #fffdf7; }
+.qg-result--good { background: radial-gradient(700px 500px at 50% 30%, #2fd3a0 0%, transparent 70%), #0f8f6a; }
+.qg-result--bad { background: radial-gradient(700px 500px at 50% 30%, #ff7d8f 0%, transparent 70%), #c23a52; }
+.qg-result--none { background: #24324a; }
