@@ -22,6 +22,7 @@ const REMOTE = {
   st: `${HF}hf_20261204_160341_1917dfbf-31d8-4f97-9679-be2437bd4512.mp4`,
   stats: `${HF}hf_20261204_161557_c98b28f0-8019-4e5f-a0e1-5725a76df471.mp4`,
   team: `${HF}hf_20261204_162932_41e48ea7-253a-4078-96e5-3a7eba3cf77a.mp4`,
+  batyr: `${HF}hf_20261204_164305_e32dc49b-8543-4424-b86a-1e77a009bfa4.mp4`,
   hello: `${HF}hf_20261204_155510_dc86a23f-804a-4a41-bb69-704052fc70a0.mp4`,
 };
 const own = (name) => CLIPS[`../assets/hero/mascots/${name}.mp4`] || REMOTE[name] || null;
