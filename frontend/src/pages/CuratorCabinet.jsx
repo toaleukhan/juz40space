@@ -112,14 +112,6 @@ export default function CuratorCabinet() {
       <Sidebar />
 
       <main style={{ flex: 1, minWidth: 0, padding: '32px clamp(16px, 4vw, 48px)', maxWidth: 960, margin: '0 auto', width: '100%' }}>
-        <div style={{ marginBottom: 24 }}>
-          <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '2px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-            JUZ40 · КУРАТОР КАБИНЕТІ
-          </div>
-          <h1 style={{ fontSize: 'clamp(20px, 4vw, 26px)', fontWeight: 900, color: 'var(--text)', margin: '4px 0 0', letterSpacing: '-0.4px' }}>
-            Менің кабинетім
-          </h1>
-        </div>
 
         {msg && (
           <div style={{

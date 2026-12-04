@@ -54,10 +54,6 @@ export default function TeacherCabinet() {
         display: 'flex', flexDirection: 'column', gap: 18 }}>
 
         <div>
-          <div style={{ fontSize: 11, fontWeight: 800, letterSpacing: '1px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
-            JUZ40 · Мұғалім кабинеті
-          </div>
-          <h1 style={{ fontSize: 26, fontWeight: 800, margin: '4px 0 0', color: 'var(--text)' }}>Менің кестем</h1>
         </div>
 
         {/* Профиль */}

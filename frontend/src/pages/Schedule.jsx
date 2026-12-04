@@ -1524,7 +1524,6 @@ export default function Schedule({ onGoToCabinet }) {
       <div style={{ padding:'24px 28px 0', background:'var(--surface)', borderBottom:'1px solid #eef0f3' }}>
         <div style={{ display:'flex', alignItems:'flex-end', justifyContent:'space-between', marginBottom:16 }}>
           <div>
-            <h1 style={{ fontSize:22, fontWeight:800, color:'#0a1f2e', margin:0, letterSpacing:'-0.4px' }}>Сабақ кестесі</h1>
           </div>
           {/* View switcher tabs */}
           <div style={{ display:'flex', background:'#f4f6f8', borderRadius:12, padding:4, gap:2 }}>
