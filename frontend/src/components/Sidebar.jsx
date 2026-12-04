@@ -20,6 +20,7 @@ const HF = 'https://d8j0ntlcm91z4.cloudfront.net/user_3ImXM5VQDjUxtf69UH9Pb84ISA
 const REMOTE = {
   schedule: `${HF}hf_20261204_154400_900bb234-c368-4e69-8b55-9386dc3836a7.mp4`,
   st: `${HF}hf_20261204_160341_1917dfbf-31d8-4f97-9679-be2437bd4512.mp4`,
+  stats: `${HF}hf_20261204_161557_c98b28f0-8019-4e5f-a0e1-5725a76df471.mp4`,
   hello: `${HF}hf_20261204_155510_dc86a23f-804a-4a41-bb69-704052fc70a0.mp4`,
 };
 const own = (name) => CLIPS[`../assets/hero/mascots/${name}.mp4`] || REMOTE[name] || null;
