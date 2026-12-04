@@ -14,6 +14,7 @@ import { formatScore } from '../../components/quiz/answerMeta';
 import { exportResultsXlsx } from '../../utils/quizExport';
 import { mascotFor, winnerMascot } from '../../utils/subjectMascot';
 import BrandMark from '../../components/quiz/BrandMark';
+import MascotClip from '../../components/quiz/MascotClip';
 import '../../styles/game.css';
 
 // Хостың экраны: Meet-те бөлісіледі. Сондықтан бұл жерде «дұрыс жауап»
@@ -33,6 +34,8 @@ export default function HostGame() {
   const [copied, setCopied] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
   const [exporting, setExporting] = useState(false);
+  // Финалдың кіріспесі: батыр жұлдыз қалқанын көтереді, сосын тұғыр
+  const [finaleDone, setFinaleDone] = useState(false);
 
   const act = useCallback(async (path, body) => {
     setBusy(true);
@@ -71,6 +74,14 @@ export default function HostGame() {
     const t = setTimeout(() => setConfirmEnd(false), 3500);
     return () => clearTimeout(t);
   }, [confirmEnd]);
+
+  const finished = view?.status === 'finished';
+  const intro = finished && !finaleDone;
+  useEffect(() => {
+    if (!finished) return undefined;
+    const t = setTimeout(() => setFinaleDone(true), 3400);
+    return () => clearTimeout(t);
+  }, [finished]);
 
   const joinLink = view ? `${window.location.origin}/play?pin=${view.pin}` : '';
 
@@ -217,6 +228,7 @@ export default function HostGame() {
 
               {view.playerCount === 0 ? (
                 <div className="qg-empty">
+                  <MascotClip name="hello" className="qg-clip--lobby" />
                   <p>Ойыншыларды күтудеміз<Dots /></p>
                   <span className="qg-dim">Экрандағы PIN-ді жазып беріңіз немесе сілтемені жіберіңіз</span>
                 </div>
@@ -248,7 +260,7 @@ export default function HostGame() {
                   </AnimatePresence>
                 </ul>
               )}
-              <img className="qg-crowd__mascot qg-mascot" src={mascot} alt="" />
+              {view.playerCount > 0 && <img className="qg-crowd__mascot qg-mascot" src={mascot} alt="" />}
             </section>
           </div>
         )}
@@ -317,6 +329,7 @@ export default function HostGame() {
         {/* ── РЕЙТИНГ ──────────────────────────────────────────── */}
         {view.status === 'leaderboard' && view.leaderboard && (
           <div className="qg-stage qg-stage--narrow">
+            <MascotClip name="stats" className="qg-clip--board" />
             <p className="qg-eyebrow">Рейтинг · {view.index + 1} / {view.total}</p>
             <h1 className="qg-title">Ең жарық жұлдыздар</h1>
             <LeaderboardList entries={view.leaderboard} />
@@ -327,7 +340,17 @@ export default function HostGame() {
         )}
 
         {/* ── ФИНАЛ ────────────────────────────────────────────── */}
-        {view.status === 'finished' && (
+        {view.status === 'finished' && intro && view.players.length > 0 && (
+          <button type="button" className="qg-finale" onClick={() => setFinaleDone(true)} aria-label="Жеңімпаздарды көрсету">
+            <MascotClip name="batyr" className="qg-clip--finale" loop={false} />
+            <span className="qg-finale__txt">
+              <span className="qg-eyebrow">{view.title}</span>
+              <span className="qg-title">Ойын аяқталды</span>
+            </span>
+          </button>
+        )}
+
+        {view.status === 'finished' && (!intro || view.players.length === 0) && (
           <div className="qg-final">
             {view.players.length > 0 && <Confetti />}
             <div className="qg-final__stage">

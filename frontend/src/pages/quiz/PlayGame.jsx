@@ -12,6 +12,7 @@ import {
 import { ShapeIcon, CheckIcon, CrossIcon, ClockIcon } from '../../components/quiz/shapes';
 import { ANSWER_META, formatScore } from '../../components/quiz/answerMeta';
 import BrandMark from '../../components/quiz/BrandMark';
+import MascotClip from '../../components/quiz/MascotClip';
 import { mascotFor, winnerMascot } from '../../utils/subjectMascot';
 import '../../styles/game.css';
 
@@ -300,6 +301,7 @@ function Play({ session, onLeave }) {
           {myChoice ? (
             <div className="qg-pcenter">
               {/* Бейтарап белгі: жасыл «галочка» дұрыс жауап деп қабылданып қалмасын */}
+              <MascotClip name="think" className="qg-clip--wait" />
               <div className="qg-sent" role="status">
                 <ClockIcon size={34} />
               </div>

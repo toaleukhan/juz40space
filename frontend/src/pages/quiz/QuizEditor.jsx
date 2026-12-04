@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Sidebar from '../../components/Sidebar';
+import MascotClip from '../../components/quiz/MascotClip';
 import api from '../../services/api';
 import { errorText } from '../../services/gameApi';
 import { ShapeIcon, CheckIcon } from '../../components/quiz/shapes';
@@ -294,6 +295,14 @@ export default function QuizEditor() {
           </div>
           <button type="button" className="qz-btn" disabled={saving || !dirty} onClick={save}>Сақтау</button>
           <button type="button" className="qz-btn qz-btn--primary" disabled={saving} onClick={saveAndPlay}>Ойынды бастау</button>
+        </div>
+
+        <div className="qz-banner">
+          <MascotClip name="laptop" className="qg-clip--editor" />
+          <div className="qz-banner__txt">
+            <b>{isNew ? 'Жаңа викторина' : 'Викторинаны өңдеу'}</b>
+            <span>Сұрақтарды жазып, «Ойынды бастау» басыңыз. Оқушылар PIN арқылы телефоннан қосылады.</span>
+          </div>
         </div>
 
         <div className="qz-meta">

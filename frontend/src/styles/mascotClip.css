@@ -1,0 +1,39 @@
+/* Шоқжұлдыздың тірі жұлдыздары (MascotClip.jsx).
+   Видеолардың фоны қараңғы, шеттерін маска арқылы түнгі аспанға сіңіреміз. */
+.qg-clip { display: block; opacity: 0; transition: opacity .9s ease; object-fit: cover; pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 62% 70% at 62% 52%, #000 46%, transparent 78%);
+  mask-image: radial-gradient(ellipse 62% 70% at 62% 52%, #000 46%, transparent 78%); }
+.qg-clip.is-ready { opacity: 1; }
+
+/* күту залы, ойыншы жоқ кезде: үлкен сәлемдесетін жұлдыз */
+.qg-clip--lobby { width: min(100%, 720px); aspect-ratio: 21 / 9; object-position: 78% 50%; margin-bottom: -10px; }
+
+/* рейтингтің артында: графиктер көрсететін жұлдыз */
+.qg-stage--narrow { position: relative; }
+.qg-clip--board { position: fixed; right: -4vw; bottom: 0; width: min(62vw, 980px); aspect-ratio: 21 / 9; z-index: -1; object-position: 80% 50%; }
+.qg-clip--board.is-ready { opacity: .55; }
+@media (max-width: 900px) { .qg-clip--board { display: none; } }
+
+/* финалдың кіріспесі */
+.qg-finale { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; border: 0; padding: 0; cursor: pointer; background: none; color: #fff; font: inherit; animation: qg-finale-in .5s ease both; }
+.qg-clip--finale { position: absolute; inset: 0; width: 100%; height: 100%; object-position: 72% 50%;
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 60% 50%, #000 55%, transparent 90%); mask-image: radial-gradient(ellipse 80% 80% at 60% 50%, #000 55%, transparent 90%); }
+.qg-finale__txt { position: absolute; left: clamp(24px, 7vw, 120px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; text-align: left; max-width: 46vw; animation: qg-finale-txt .8s .3s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes qg-finale-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes qg-finale-txt { from { opacity: 0; transform: translateY(calc(-50% + 18px)); } to { opacity: 1; transform: translateY(-50%); } }
+@media (max-width: 760px) { .qg-finale__txt { left: 20px; right: 20px; top: auto; bottom: 40px; transform: none; max-width: none; } }
+
+/* ойыншының «жауап қабылданды» экраны */
+.qg-clip--wait { width: min(100%, 420px); aspect-ratio: 4 / 3; object-position: 76% 50%; margin-bottom: -18px;
+  -webkit-mask-image: radial-gradient(ellipse 55% 60% at 50% 50%, #000 50%, transparent 80%); mask-image: radial-gradient(ellipse 55% 60% at 50% 50%, #000 50%, transparent 80%); }
+.qg-clip--wait.is-ready + .qg-sent { display: none; }
+
+/* викторина құру бетінің баннері */
+.qz-banner { position: relative; display: flex; align-items: center; min-height: 150px; margin-bottom: 16px; border-radius: 22px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(500px 260px at 90% 0%, rgba(143, 107, 255, .26), transparent 65%), #071426; }
+.qg-clip--editor { position: absolute; right: 0; top: 0; height: 100%; width: 62%; z-index: -1; object-position: 80% 50%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); }
+.qz-banner__txt { display: flex; flex-direction: column; gap: 6px; padding: 22px 26px; max-width: 56%; color: #fff; }
+.qz-banner__txt b { font: 700 22px 'JUZ40', 'Inter', system-ui, sans-serif; }
+.qz-banner__txt span { font-size: 14px; line-height: 1.5; color: rgba(225, 235, 250, .75); }
+@media (max-width: 760px) { .qz-banner__txt { max-width: 100%; } .qg-clip--editor { width: 100%; opacity: .35; } }
