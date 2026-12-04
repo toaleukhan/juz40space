@@ -24,7 +24,7 @@ export default function Login() {
   const [showPass, setShowPass] = useState(false);
   // Кіру сәтті болса: алдымен шоқжұлдыз сәлемдесуі, сосын кабинет
   const [welcome, setWelcome] = useState(null);
-  const enter = useCallback(() => navigate('/dashboard'), [navigate]);
+  const enter = useCallback(() => navigate('/'), [navigate]);
 
   // Telegram Mini App ішінде — тар WebView-ге арналған жеке ағын.
   // Барлық hook-тардан КЕЙІН тексеріледі (Rules of Hooks).

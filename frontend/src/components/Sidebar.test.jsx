@@ -29,22 +29,21 @@ describe('Жоғарғы панель мен шапка', () => {
     localStorage.clear();
   });
 
-  it('басқарушыға барлық бөлім көрінеді, белсендісі белгіленеді', () => {
-    mount('/curators', { role: 'admin', fullName: 'Толеухан Жеңіс' });
-    expect(labels()).toEqual(['Кесте', 'СТ жазбалар', 'Кураторлар', 'Дэшборд', 'Викторина', 'CustDev']);
-    expect(host.querySelector('.js-nav a.is-on').textContent).toBe('Кураторлар');
-    expect(host.querySelector('.js-hero h1').textContent).toBe('Кураторлар базасы');
+  it('медиадан басқаның бәріне тек Шоқжұлдыз', () => {
+    mount('/quizzes', { role: 'admin', fullName: 'Толеухан Жеңіс' });
+    expect(labels()).toEqual(['Шоқжұлдыз']);
+    expect(host.querySelector('.js-nav a.is-on').textContent).toBe('Шоқжұлдыз');
+    expect(host.querySelector('.js-hero h1').textContent).toBe('Шоқжұлдыз');
     expect(host.querySelector('.js-hero__eyebrow').textContent).toBe('Сәлем, Жеңіс');
   });
 
-  it('мұғалімге тек өз кестесі мен викторина', () => {
-    mount('/my-schedule', { role: 'teacher', fullName: 'Ахметов Ерлан' });
-    expect(labels()).toEqual(['Менің кестем', 'Викторина']);
-    expect(host.querySelector('.js-hero h1').textContent).toBe('Менің кестем');
+  it('медиаға тек TikTok жарысы', () => {
+    mount('/tiktok', { role: 'media', fullName: 'Ахметов Ерлан' });
+    expect(labels()).toEqual(['TikTok жарысы']);
   });
 
-  it('СТ сілтемесі query-мен болса да белсенді болады', () => {
-    mount('/st-recordings', { role: 'curator', fullName: 'Хидирова Фатима', subject: 'ФИЗ', streamId: '01' });
-    expect(host.querySelector('.js-nav a.is-on').textContent).toBe('СТ запись');
+  it('ойын нәтижесінде де Шоқжұлдыз белсенді емес, шапка өзгереді', () => {
+    mount('/games/5/results', { role: 'teacher', fullName: 'Хидирова Фатима' });
+    expect(host.querySelector('.js-hero h1').textContent).toBe('Ойын нәтижесі');
   });
 });

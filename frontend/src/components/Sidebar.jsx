@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { IconUser, IconCalendar, IconVideo, IconUsers, IconChart, IconBolt, IconMic, IconTikTok } from './icons';
-import { getCurrentFilter } from './WeekBookingCalendar';
+import { IconTikTok } from './icons';
 import { LOGO_PATHS, LOGO_VIEWBOX } from '../utils/juz40LogoPaths';
 import '../styles/juz40-font.css';
 import '../styles/shell.css';
@@ -12,52 +11,33 @@ import '../styles/shell.css';
 
 // Жол → шапканың мазмұны. Ең ұзын сәйкестік жеңеді.
 const HEROES = [
-  { path: '/schedule', title: 'Сабақ кестесі', text: 'Аптаның барлық сабағы мен СТ уақыттары бір жерде.' },
-  { path: '/my-schedule', title: 'Менің кестем', text: 'Осы аптадағы сабақтарыңыз.' },
-  { path: '/st-recordings', title: 'СТ жазбалар', text: 'Сабақ тапсыру жазбалары, бағалар мен ескертулер.' },
-  { path: '/review', title: 'СТ бағалау', text: 'Видеоны көріп, уақыт белгісімен ескерту қалдырыңыз.' },
-  { path: '/curators', title: 'Кураторлар базасы', text: 'Барлық куратор, ағын және байланыс бір тізімде.' },
-  { path: '/dashboard', title: 'Дэшборд', text: 'Кураторлар мен пәндердің көрсеткіштері.' },
-  { path: '/profile', title: 'Менің профилім', text: 'Профиль және СТ жазбаларыңыздың тарихы.' },
-  { path: '/quizzes', title: 'Викторина', text: 'Тірі викториналарды құрып, сабақта ойнатыңыз.' },
+  { path: '/quizzes', title: 'Шоқжұлдыз', text: 'Тірі викторина: сұрақ құрып, сыныппен бірге ойнаңыз.' },
+  { path: '/quizzes/new', title: 'Жаңа викторина', text: 'Сұрақтарды жазыңыз немесе мәтіннен көшіріп қосыңыз.' },
   { path: '/games', title: 'Ойын нәтижесі', text: 'Ойыншылар, ұпайлар және сұрақтар бойынша талдау.' },
-  { path: '/custdev', title: 'CustDev', text: 'Сұхбаттарды протокол мен талдауға айналдыру.' },
+  { path: '/tiktok', title: 'TikTok жарысы', text: '' },
 ];
 const heroFor = (pathname) => HEROES
   .filter((h) => pathname === h.path || pathname.startsWith(`${h.path}/`))
-  .sort((a, b) => b.path.length - a.path.length)[0] || { title: 'JUZ40 Space', text: '' };
+  .sort((a, b) => b.path.length - a.path.length)[0] || { title: 'Шоқжұлдыз', text: '' };
 
 function useUser() {
   try { return JSON.parse(localStorage.getItem('user') || '{}'); } catch { return {}; }
 }
 
+// Шоқжұлдыздың белгісі: үш жұлдыз бір сызықпен
+function IconConstellation(props) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path d="M4 17 10 7l5 6 5-8" opacity=".55" />
+      <circle cx="4" cy="17" r="1.8" fill="currentColor" /><circle cx="10" cy="7" r="1.8" fill="currentColor" />
+      <circle cx="15" cy="13" r="1.8" fill="currentColor" /><circle cx="20" cy="5" r="1.8" fill="currentColor" />
+    </svg>
+  );
+}
+
 function linksFor(user) {
-  // Сілтеме әрқашан БҮГІНГІ аптаға апарады (бұрын month=1&week=1 қатып
-  // жазылған еді, куратор ескі аптаға тіркеліп қалатын).
-  const { monthNum, weekNum } = getCurrentFilter();
-  const stLink = `/st-recordings?subject=${user.subject || 'ФИЗ'}&stream=${user.streamId || '01'}&month=${monthNum}&week=${weekNum}`;
-  switch (user.role) {
-    case 'media': return [{ to: '/tiktok', label: 'TikTok жарысы', Icon: IconTikTok }];
-    case 'teacher': return [
-      { to: '/my-schedule', label: 'Менің кестем', Icon: IconCalendar },
-      { to: '/quizzes', label: 'Викторина', Icon: IconBolt },
-    ];
-    case 'curator':
-    case 'coordinator': return [
-      { to: '/profile', label: 'Профиль', Icon: IconUser },
-      { to: stLink, label: user.role === 'curator' ? 'СТ запись' : 'СТ жазбалар', Icon: IconVideo },
-      { to: '/schedule', label: 'Сабақ кестесі', Icon: IconCalendar },
-      { to: '/quizzes', label: 'Викторина', Icon: IconBolt },
-    ];
-    default: return [
-      { to: '/schedule', label: 'Кесте', Icon: IconCalendar },
-      { to: '/st-recordings', label: 'СТ жазбалар', Icon: IconVideo },
-      { to: '/curators', label: 'Кураторлар', Icon: IconUsers },
-      { to: '/dashboard', label: 'Дэшборд', Icon: IconChart },
-      { to: '/quizzes', label: 'Викторина', Icon: IconBolt },
-      { to: '/custdev', label: 'CustDev', Icon: IconMic },
-    ];
-  }
+  if (user.role === 'media') return [{ to: '/tiktok', label: 'TikTok жарысы', Icon: IconTikTok }];
+  return [{ to: '/quizzes', label: 'Шоқжұлдыз', Icon: IconConstellation }];
 }
 
 const ROLE_LINE = { media: 'Media team тимлиді', teacher: 'Мұғалім', curator: 'Куратор', coordinator: 'Координатор' };
