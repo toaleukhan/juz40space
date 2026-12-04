@@ -28,18 +28,21 @@ export default function MascotClip({ name, className = '', loop = true, onEnded 
   const [ready, setReady] = useState(false);
   const src = clipSrc(name);
   if (!src || reduced || saveData()) return null;
+  // Видеоның қою фонын «screen» араластыруымен жоғалтамыз: қара жерлер
+  // мөлдір болып кетеді, тек жарық жұлдыз қалады. Ол үшін видеоның астында
+  // беттің түсіндегі оқшау қабат керек (.qg-clip::before).
   return (
-    <video
-      className={`qg-clip ${ready ? 'is-ready' : ''} ${className}`}
-      src={src}
-      autoPlay
-      muted
-      loop={loop}
-      playsInline
-      preload="auto"
-      aria-hidden="true"
-      onCanPlay={() => setReady(true)}
-      onEnded={onEnded}
-    />
+    <span className={`qg-clip ${ready ? 'is-ready' : ''} ${className}`} aria-hidden="true">
+      <video
+        src={src}
+        autoPlay
+        muted
+        loop={loop}
+        playsInline
+        preload="auto"
+        onCanPlay={() => setReady(true)}
+        onEnded={onEnded}
+      />
+    </span>
   );
 }
