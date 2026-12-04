@@ -23,3 +23,5 @@ const BY_CODE = {
 export const mascotFor = (subject) => BY_CODE[subject] || imgLogic;
 // Жеңіс сәтіне — кітап ұстаған жұлдыз (қазақ тілі).
 export const winnerMascot = imgKaz;
+// Барлық пәннің жұлдыздары (кіргендегі шоқжұлдыз анимациясына).
+export const allMascots = Object.values(BY_CODE);

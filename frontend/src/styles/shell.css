@@ -73,20 +73,19 @@
 
 /* ── Кино-шапка ── */
 .js-hero {
-  position: relative; margin-top: -76px; height: clamp(300px, 30vw, 380px); overflow: hidden; isolation: isolate;
+  position: relative; margin-top: -76px; height: clamp(230px, 20vw, 270px); overflow: hidden; isolation: isolate;
   background: linear-gradient(180deg, var(--js-night) 0%, var(--js-night-2) 62%, #14606b 84%, var(--js-page) 100%);
 }
 .js-hero__media { position: absolute; inset: 0; z-index: 0;
   -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 98%); mask-image: linear-gradient(180deg, #000 62%, transparent 98%); }
-.js-hero__media video, .js-hero__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; }
-.js-hero__media video { opacity: 0; transition: opacity 1.2s ease; }
-.js-hero__media video.is-ready { opacity: 1; }
+.js-hero__media i { position: absolute; border-radius: 50%; background: #fff; opacity: .3; animation: js-sky 3.8s ease-in-out infinite; }
+@keyframes js-sky { 0%, 100% { opacity: .12; } 50% { opacity: .75; } }
 .js-hero__shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
   background: linear-gradient(180deg, transparent 52%, color-mix(in srgb, var(--js-page) 55%, transparent) 80%, var(--js-page) 100%),
               linear-gradient(90deg, rgba(4, 28, 33, .92) 0%, rgba(4, 28, 33, .62) 34%, transparent 62%); }
 .js-hero__inner {
   position: relative; z-index: 2; max-width: 1320px; height: 100%; margin: 0 auto;
-  padding: 104px clamp(20px, 3.4vw, 48px) 0; display: flex; flex-direction: column; justify-content: center; gap: 10px;
+  padding: 84px clamp(20px, 3.4vw, 48px) 0; display: flex; flex-direction: column; justify-content: center; gap: 10px;
 }
 .js-hero__eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #9fe3da; animation: js-rise .7s .1s cubic-bezier(.2, .8, .2, 1) both; }
 .js-hero__eyebrow svg { width: 15px; height: 15px; color: var(--js-gold); animation: js-twinkle 2.6s ease-in-out infinite; }
@@ -110,13 +109,12 @@
 @media (max-width: 760px) {
   .js-bar-wrap { padding: 10px 10px 0; }
   .js-bar { height: 56px; }
-  .js-hero { height: 300px; margin-top: -66px; }
-  .js-hero__media video, .js-hero__media img { object-position: 72% center; }
+  .js-hero { height: 240px; margin-top: -66px; }
   .js-hero__shade { background: linear-gradient(180deg, rgba(4, 28, 33, .5) 0%, rgba(4, 28, 33, .78) 58%, var(--js-page) 100%); }
   .js-hero__inner { padding-top: 92px; justify-content: flex-end; padding-bottom: 46px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .js-hero__media video { display: none; }
+  .js-hero__media i { animation: none; }
   .js-bar, .js-hero__eyebrow, .js-hero h1, .js-hero p, .js-hero__eyebrow svg { animation: none; }
 }
 

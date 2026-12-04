@@ -10,42 +10,22 @@ import '../styles/shell.css';
 // жоғарғы «капсула» панель + бөлімнің кино-шапкасы. Атауы өзгермеді: әр
 // бет <Sidebar />-ды өзі салады, беттерге тиіспеу үшін.
 
-// Бөлімдердің шапкасындағы маскот-видеолар (Higgsfield, Seedance).
-// Файл жоқ болса шапка видеосыз, тек түн фонымен ашылады.
-const CLIPS = import.meta.glob('../assets/hero/mascots/*.mp4', { eager: true, query: '?url', import: 'default' });
-const POSTERS = import.meta.glob('../assets/hero/mascots/*.jpg', { eager: true, query: '?url', import: 'default' });
-// Репоға әлі түспеген видеолар Higgsfield CDN-нен ойнайды. Файлды
-// assets/hero/mascots/<аты>.mp4 етіп қосса, жергіліктісі бірінші алынады.
-const HF = 'https://d8j0ntlcm91z4.cloudfront.net/user_3ImXM5VQDjUxtf69UH9Pb84ISAS/';
-const REMOTE = {
-  schedule: `${HF}hf_20261204_154400_900bb234-c368-4e69-8b55-9386dc3836a7.mp4`,
-  st: `${HF}hf_20261204_160341_1917dfbf-31d8-4f97-9679-be2437bd4512.mp4`,
-  stats: `${HF}hf_20261204_161557_c98b28f0-8019-4e5f-a0e1-5725a76df471.mp4`,
-  team: `${HF}hf_20261204_162932_41e48ea7-253a-4078-96e5-3a7eba3cf77a.mp4`,
-  batyr: `${HF}hf_20261204_164305_e32dc49b-8543-4424-b86a-1e77a009bfa4.mp4`,
-  hello: `${HF}hf_20261204_155510_dc86a23f-804a-4a41-bb69-704052fc70a0.mp4`,
-};
-const own = (name) => CLIPS[`../assets/hero/mascots/${name}.mp4`] || REMOTE[name] || null;
-// Бөлімнің өз видеосы әлі жоқ болса, сәлемдесетін жұлдыз шығады
-const clip = (name) => own(name) || own('hello');
-const poster = (name) => POSTERS[`../assets/hero/mascots/${name}.jpg`] || null;
-
 // Жол → шапканың мазмұны. Ең ұзын сәйкестік жеңеді.
 const HEROES = [
-  { path: '/schedule', clip: 'schedule', title: 'Сабақ кестесі', text: 'Аптаның барлық сабағы мен СТ уақыттары бір жерде.' },
-  { path: '/my-schedule', clip: 'schedule', title: 'Менің кестем', text: 'Осы аптадағы сабақтарыңыз.' },
-  { path: '/st-recordings', clip: 'st', title: 'СТ жазбалар', text: 'Сабақ тапсыру жазбалары, бағалар мен ескертулер.' },
-  { path: '/review', clip: 'st', title: 'СТ бағалау', text: 'Видеоны көріп, уақыт белгісімен ескерту қалдырыңыз.' },
-  { path: '/curators', clip: 'team', title: 'Кураторлар базасы', text: 'Барлық куратор, ағын және байланыс бір тізімде.' },
-  { path: '/dashboard', clip: 'stats', title: 'Дэшборд', text: 'Кураторлар мен пәндердің көрсеткіштері.' },
-  { path: '/profile', clip: 'hello', title: 'Менің профилім', text: 'Профиль және СТ жазбаларыңыздың тарихы.' },
-  { path: '/quizzes', clip: 'team', title: 'Викторина', text: 'Тірі викториналарды құрып, сабақта ойнатыңыз.' },
-  { path: '/games', clip: 'team', title: 'Ойын нәтижесі', text: 'Ойыншылар, ұпайлар және сұрақтар бойынша талдау.' },
-  { path: '/custdev', clip: 'batyr', title: 'CustDev', text: 'Сұхбаттарды протокол мен талдауға айналдыру.' },
+  { path: '/schedule', title: 'Сабақ кестесі', text: 'Аптаның барлық сабағы мен СТ уақыттары бір жерде.' },
+  { path: '/my-schedule', title: 'Менің кестем', text: 'Осы аптадағы сабақтарыңыз.' },
+  { path: '/st-recordings', title: 'СТ жазбалар', text: 'Сабақ тапсыру жазбалары, бағалар мен ескертулер.' },
+  { path: '/review', title: 'СТ бағалау', text: 'Видеоны көріп, уақыт белгісімен ескерту қалдырыңыз.' },
+  { path: '/curators', title: 'Кураторлар базасы', text: 'Барлық куратор, ағын және байланыс бір тізімде.' },
+  { path: '/dashboard', title: 'Дэшборд', text: 'Кураторлар мен пәндердің көрсеткіштері.' },
+  { path: '/profile', title: 'Менің профилім', text: 'Профиль және СТ жазбаларыңыздың тарихы.' },
+  { path: '/quizzes', title: 'Викторина', text: 'Тірі викториналарды құрып, сабақта ойнатыңыз.' },
+  { path: '/games', title: 'Ойын нәтижесі', text: 'Ойыншылар, ұпайлар және сұрақтар бойынша талдау.' },
+  { path: '/custdev', title: 'CustDev', text: 'Сұхбаттарды протокол мен талдауға айналдыру.' },
 ];
 const heroFor = (pathname) => HEROES
   .filter((h) => pathname === h.path || pathname.startsWith(`${h.path}/`))
-  .sort((a, b) => b.path.length - a.path.length)[0] || { clip: 'hello', title: 'JUZ40 Space', text: '' };
+  .sort((a, b) => b.path.length - a.path.length)[0] || { title: 'JUZ40 Space', text: '' };
 
 function useUser() {
   try { return JSON.parse(localStorage.getItem('user') || '{}'); } catch { return {}; }
@@ -98,17 +78,16 @@ function Star() {
   );
 }
 
-function HeroMedia({ name }) {
-  const src = clip(name);
-  const still = poster(name);
-  const [ready, setReady] = useState(false);
+// Шапканың фоны: түнгі аспан мен ақырын жарқырайтын жұлдыздар
+const SKY = Array.from({ length: 46 }, (_, i) => {
+  const r = (k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+  return { left: `${r(1) * 100}%`, top: `${r(2) * 80}%`, s: r(3) < 0.2 ? 3 : 2, d: `${r(4) * 4}s` };
+});
+
+function HeroSky() {
   return (
     <div className="js-hero__media" aria-hidden="true">
-      {still && <img src={still} alt="" />}
-      {src && (
-        <video key={src} src={src} poster={still || undefined} autoPlay muted loop playsInline preload="auto"
-          className={ready ? 'is-ready' : ''} onCanPlay={() => setReady(true)} />
-      )}
+      {SKY.map((s, i) => <i key={i} style={{ left: s.left, top: s.top, width: s.s, height: s.s, animationDelay: s.d }} />)}
     </div>
   );
 }
@@ -189,7 +168,7 @@ export default function Sidebar() {
       </div>
 
       <section className="js-hero">
-        <HeroMedia name={hero.clip} />
+        <HeroSky />
         <span className="js-hero__shade" />
         <div className="js-hero__inner" key={pathname}>
           <span className="js-hero__eyebrow"><Star />{firstName ? `Сәлем, ${firstName}` : 'JUZ40 Space'}</span>
