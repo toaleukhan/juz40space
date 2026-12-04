@@ -1,0 +1,47 @@
+/* Шоқжұлдыздың тірі жұлдыздары (MascotClip.jsx).
+   Видеолардың фоны қою жасыл, ал беттікі түнгі көк. Фонды жою үшін видео
+   «screen» режимімен беттің түсіндегі қабаттың үстіне салынады: қара
+   жерлер жоғалады, жұлдыз бен оның жарығы ғана қалады. Шеттері маскамен
+   сіңеді, сондықтан ешбір түзу жиек көрінбейді. */
+.qg-clip { --bg: #071426; --pos: 100% 50%; position: relative; display: block; isolation: isolate; pointer-events: none;
+  opacity: 0; transition: opacity .9s ease;
+  -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 62%, transparent 100%); }
+.qg-clip::before { content: ''; position: absolute; inset: 0; background: var(--bg); z-index: -1; }
+.qg-clip video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos);
+  mix-blend-mode: screen; filter: brightness(.9) contrast(1.25) saturate(1.05); }
+.qg-clip.is-ready { opacity: 1; }
+
+/* күту залы, ойыншы жоқ кезде: жазудың үстінде, ортада */
+.qg-clip--lobby { width: min(78%, 400px); aspect-ratio: 1; margin: 0 auto -28px; }
+
+/* рейтингтің артында */
+.qg-stage--narrow { position: relative; }
+.qg-clip--board { position: fixed; right: 0; bottom: 0; width: min(46vw, 620px); aspect-ratio: 1; z-index: -1; }
+.qg-clip--board.is-ready { opacity: .6; }
+@media (max-width: 900px) { .qg-clip--board { display: none; } }
+
+/* финалдың кіріспесі: толық экран */
+.qg-finale { position: fixed; inset: 0; z-index: 9; display: block; border: 0; padding: 0; cursor: pointer; background: #071426; color: #fff; font: inherit; animation: qg-finale-in .5s ease both; }
+.qg-clip--finale { position: absolute; inset: 0; width: 100%; height: 100%; --pos: 70% 50%;
+  -webkit-mask-image: radial-gradient(ellipse 75% 85% at 62% 50%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 85% at 62% 50%, #000 55%, transparent 100%); }
+.qg-finale__txt { position: absolute; left: clamp(24px, 7vw, 120px); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; text-align: left; max-width: 46vw; animation: qg-finale-txt .8s .3s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes qg-finale-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes qg-finale-txt { from { opacity: 0; transform: translateY(calc(-50% + 18px)); } to { opacity: 1; transform: translateY(-50%); } }
+@media (max-width: 760px) {
+  .qg-clip--finale { --pos: 78% 50%; }
+  .qg-finale__txt { left: 20px; right: 20px; top: auto; bottom: 40px; transform: none; max-width: none; }
+}
+
+/* ойыншының «жауап қабылданды» экраны */
+.qg-clip--wait { width: min(70vw, 280px); aspect-ratio: 1; margin: 0 auto -24px; }
+.qg-clip--wait.is-ready + .qg-sent { display: none; }
+
+/* викторина құру бетінің баннері */
+.qz-banner { position: relative; display: flex; align-items: center; min-height: 150px; margin-bottom: 16px; border-radius: 22px; overflow: hidden; isolation: isolate; background: #071426; }
+.qg-clip--editor { position: absolute; right: 2%; top: 50%; transform: translateY(-50%); height: 150%; aspect-ratio: 1; z-index: 0; }
+.qz-banner__txt { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 6px; padding: 22px 26px; max-width: 60%; color: #fff; }
+.qz-banner__txt b { font: 700 22px 'JUZ40', 'Inter', system-ui, sans-serif; }
+.qz-banner__txt span { font-size: 14px; line-height: 1.5; color: rgba(225, 235, 250, .75); }
+@media (max-width: 760px) { .qz-banner__txt { max-width: 100%; } .qg-clip--editor.is-ready { opacity: .4; } }

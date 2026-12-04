@@ -1,12 +1,22 @@
-// Жауап нұсқаларының пішіндері (мағыналары answerMeta.js-те).
-export function ShapeIcon({ index, size = 26 }) {
-  const common = { width: size, height: size, viewBox: '0 0 24 24', fill: 'currentColor', 'aria-hidden': true, focusable: 'false' };
-  switch (index) {
-    case 0: return <svg {...common}><polygon points="12,3 22.5,21 1.5,21" /></svg>;
-    case 1: return <svg {...common}><polygon points="12,1.5 22.5,12 12,22.5 1.5,12" /></svg>;
-    case 2: return <svg {...common}><circle cx="12" cy="12" r="10" /></svg>;
-    default: return <svg {...common}><rect x="3" y="3" width="18" height="18" rx="2.5" /></svg>;
+// Жауап нұсқаларының белгілері: сәуле саны 4, 5, 6, 8 жұлдыздар
+// (мағыналары answerMeta.js-те).
+const starPath = (n, outer, inner, rot = -90) => {
+  const pts = [];
+  for (let i = 0; i < n * 2; i += 1) {
+    const r = i % 2 ? inner : outer;
+    const a = ((rot + (180 / n) * i) * Math.PI) / 180;
+    pts.push(`${(12 + r * Math.cos(a)).toFixed(2)},${(12 + r * Math.sin(a)).toFixed(2)}`);
   }
+  return pts.join(' ');
+};
+const STARS = [starPath(4, 11.5, 3.6), starPath(5, 11.5, 5), starPath(6, 11.2, 5.8), starPath(8, 11.5, 5.4, -90)];
+
+export function ShapeIcon({ index, size = 26 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
+      <polygon points={STARS[index] || STARS[0]} strokeLinejoin="round" />
+    </svg>
+  );
 }
 
 // Lucide «flame» — серияның белгісі (эмодзи емес, түсі мәтінге ілеседі).

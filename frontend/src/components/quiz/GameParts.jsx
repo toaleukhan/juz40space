@@ -3,29 +3,32 @@ import { ShapeIcon, FlameIcon, CheckIcon, CrownIcon } from './shapes';
 import { ANSWER_META, formatScore } from './answerMeta';
 import { badgeFor, pseudo, useCountUp } from './gameFx';
 
-// ── фон: баяу жүзетін ▲◆●■ ─────────────────────────────────────────
-// Күту залы, кері санақ, рейтинг, финал үшін. Сұрақ экранында қойылмайды —
-// назар тек сұрақта болсын.
-const BG = [
-  { s: 0, x: 5, y: 12, z: 66, c: 'a', d: 0, t: 14 }, { s: 2, x: 15, y: 68, z: 46, c: 'c', d: -3, t: 11 },
-  { s: 3, x: 27, y: 34, z: 30, c: 'd', d: -6, t: 16 }, { s: 1, x: 43, y: 6, z: 52, c: 'b', d: -2, t: 13 },
-  { s: 0, x: 57, y: 82, z: 40, c: 'c', d: -8, t: 12 }, { s: 2, x: 71, y: 20, z: 28, c: 'a', d: -4, t: 15 },
-  { s: 3, x: 83, y: 60, z: 60, c: 'b', d: -1, t: 10 }, { s: 1, x: 93, y: 9, z: 38, c: 'd', d: -7, t: 17 },
-  { s: 0, x: 90, y: 86, z: 48, c: 'd', d: -5, t: 13 }, { s: 2, x: 3, y: 90, z: 34, c: 'b', d: -9, t: 12 },
-  { s: 1, x: 36, y: 88, z: 26, c: 'a', d: -10, t: 15 }, { s: 3, x: 64, y: 48, z: 22, c: 'c', d: -11, t: 18 },
+// ── фон: түнгі аспан ──────────────────────────────────────────────
+// Жыпылықтайтын жұлдыздар және баяу жылжитын үш шоқжұлдыз. Сұрақ
+// экранында жұлдыздар ғана қалады, назар сұрақта болсын.
+const SKY = Array.from({ length: 90 }, (_, i) => ({
+  x: pseudo(i, 11) * 100, y: pseudo(i, 12) * 100,
+  r: pseudo(i, 13) < 0.12 ? 2.6 : pseudo(i, 13) < 0.45 ? 1.8 : 1.1,
+  d: pseudo(i, 14) * 5,
+}));
+const CONSTELLATIONS = [
+  { x: 6, y: 10, w: 220, pts: [[0, 60], [40, 20], [90, 34], [130, 0], [175, 28], [210, 70]] },
+  { x: 70, y: 64, w: 200, pts: [[0, 30], [50, 0], [80, 50], [140, 40], [190, 80]] },
+  { x: 60, y: 6, w: 150, pts: [[0, 40], [36, 10], [80, 30], [120, 0]] },
 ];
 
-export function Backdrop() {
+export function Backdrop({ calm = false }) {
   return (
     <div className="qg-bg" aria-hidden="true">
-      {BG.map((b, i) => (
-        <span
-          key={i}
-          className={`qg-bg__s qg-bg__s--${b.c}`}
-          style={{ left: `${b.x}%`, top: `${b.y}%`, width: b.z, height: b.z, '--d': `${b.d}s`, '--t': `${b.t}s` }}
-        >
-          <ShapeIcon index={b.s} size={b.z} />
-        </span>
+      {SKY.map((st, i) => (
+        <i key={i} className="qg-bg__star" style={{ left: `${st.x}%`, top: `${st.y}%`, width: st.r, height: st.r, animationDelay: `${-st.d}s` }} />
+      ))}
+      {!calm && CONSTELLATIONS.map((c, i) => (
+        <svg key={i} className="qg-bg__con" style={{ left: `${c.x}%`, top: `${c.y}%`, width: c.w, '--d': `${-i * 7}s` }}
+          viewBox={`-6 -6 ${c.w + 12} 100`}>
+          <polyline points={c.pts.map((p) => p.join(',')).join(' ')} />
+          {c.pts.map(([px, py], k) => <circle key={k} cx={px} cy={py} r={k % 2 ? 2.2 : 3} />)}
+        </svg>
       ))}
     </div>
   );

@@ -1,0 +1,130 @@
+/* ═══════════════════════════════════════════════════════════════════
+   JUZ40 Space · негізгі қабық (барлық кабинеттер)
+
+   Медиа кабинетінің тілі: беттің үстінде қалқып тұратын ақ «капсула»
+   панель және оның астында қараңғы кино-шапка. Шапкада бөлімнің өз
+   жұлдыз-маскоты тіріліп тұрады (Higgsfield видеосы), шапка төменге
+   қарай ашық бетке сіңіп кетеді.
+   ═══════════════════════════════════════════════════════════════════ */
+
+.js-shell {
+  --js-ink: #0f1c21; --js-text: #33464d; --js-muted: #6a7c83; --js-faint: #9aa8ad;
+  --js-line: #e3e8ea; --js-page: #f3f6f7; --js-brand: #1b6e7e; --js-gold: #ffc53d;
+  --js-night: #051d24; --js-night-2: #07303a;
+  --js-font: 'JUZ40', 'Inter', system-ui, sans-serif;
+  position: relative; z-index: 40; font-family: var(--js-font);
+}
+
+/* ── Капсула панель ── */
+.js-bar-wrap { position: sticky; top: 0; z-index: 50; padding: 14px clamp(12px, 2.4vw, 32px) 0; pointer-events: none; }
+.js-bar {
+  pointer-events: auto; position: relative; max-width: 1320px; margin: 0 auto; height: 62px; padding: 0 9px 0 20px;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
+  background: rgba(255, 255, 255, .93); backdrop-filter: saturate(180%) blur(14px); -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border: 1px solid rgba(15, 28, 33, .06); border-radius: 999px;
+  box-shadow: 0 1px 2px rgba(15, 28, 33, .04), 0 14px 36px -10px rgba(5, 29, 36, .28);
+  animation: js-drop .6s cubic-bezier(.2, .8, .2, 1) both;
+}
+.js-brand { display: flex; align-items: center; gap: 10px; color: var(--js-ink); text-decoration: none; }
+.js-brand svg { display: block; height: 19px; width: auto; }
+.js-brand i { width: 1px; height: 20px; background: var(--js-line); }
+.js-brand span { font-size: 14px; color: var(--js-muted); white-space: nowrap; }
+
+.js-nav { display: flex; align-items: center; justify-content: center; gap: 2px; height: 100%; min-width: 0; }
+.js-nav a {
+  position: relative; display: inline-flex; align-items: center; gap: 7px; height: 44px; padding: 0 14px;
+  border-radius: 12px; text-decoration: none; white-space: nowrap;
+  font: 500 15px var(--js-font); color: var(--js-muted); transition: color .15s, background .15s;
+}
+.js-nav a svg { width: 17px; height: 17px; stroke-width: 1.7; opacity: .8; }
+.js-nav a:hover { color: var(--js-ink); background: var(--js-page); }
+.js-nav a.is-on { color: var(--js-ink); }
+.js-nav a.is-on svg { opacity: 1; color: var(--js-brand); }
+.js-nav a::after { content: ''; position: absolute; left: 50%; right: 50%; bottom: 2px; height: 3px; border-radius: 3px; background: var(--js-brand); transition: left .25s ease, right .25s ease; }
+.js-nav a.is-on::after { left: 14px; right: 14px; }
+.js-nav a.is-on:hover { background: none; }
+.js-nav a:focus-visible, .js-burger:focus-visible { outline: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--js-brand) 45%, transparent); }
+
+.js-right { grid-column: 3; display: flex; align-items: center; gap: 8px; }
+.js-dd { position: relative; }
+.js-avatar {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; overflow: hidden; padding: 0;
+  border: 2px solid #fff; background: var(--js-brand); color: #fff; font: 600 16px var(--js-font);
+  box-shadow: 0 0 0 1px rgba(15, 28, 33, .08), 0 2px 6px rgba(15, 28, 33, .14);
+}
+.js-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.js-avatar:focus-visible { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--js-brand); }
+.js-menu {
+  position: absolute; top: calc(100% + 10px); right: 0; min-width: 240px; padding: 6px; z-index: 5;
+  background: #fff; border: 1px solid var(--js-line); border-radius: 16px;
+  box-shadow: 0 16px 40px -12px rgba(15, 28, 33, .25); animation: js-in .15s ease-out;
+}
+.js-me { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; margin-bottom: 4px; border-bottom: 1px solid var(--js-line); }
+.js-me b { font-size: 14.5px; font-weight: 600; color: var(--js-ink); }
+.js-me small { font-size: 12.5px; color: var(--js-muted); }
+.js-menu button { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: none; cursor: pointer; text-align: left; font: 500 14.5px var(--js-font); color: var(--js-ink); }
+.js-menu button:hover { background: var(--js-page); }
+
+.js-burger { display: none; place-items: center; width: 42px; height: 42px; margin-left: -10px; border: 0; border-radius: 12px; background: none; color: var(--js-ink); cursor: pointer; }
+.js-sheet { position: absolute; top: calc(100% + 10px); left: 0; right: 0; display: flex; flex-direction: column; padding: 8px; background: #fff; border: 1px solid var(--js-line); border-radius: 20px; box-shadow: 0 16px 40px -12px rgba(15, 28, 33, .25); animation: js-in .15s ease-out; }
+.js-sheet a { display: flex; align-items: center; gap: 10px; padding: 13px 14px; border-radius: 12px; text-decoration: none; font: 500 16px var(--js-font); color: var(--js-text); }
+.js-sheet a svg { width: 18px; height: 18px; }
+.js-sheet a.is-on { color: var(--js-ink); background: var(--js-page); box-shadow: inset 3px 0 0 var(--js-brand); }
+
+/* ── Кино-шапка ── */
+.js-hero {
+  position: relative; margin-top: -76px; height: clamp(230px, 20vw, 270px); overflow: hidden; isolation: isolate;
+  /* Шоқжұлдыздың түнгі аспаны: көк градиентсіз, ойын экрандарымен бір түс */
+  background:
+    radial-gradient(700px 380px at 88% -20%, rgba(143, 107, 255, .26), transparent 65%),
+    radial-gradient(800px 420px at 0% 120%, rgba(32, 160, 170, .18), transparent 62%),
+    #071426;
+  border-radius: 0 0 clamp(20px, 3vw, 36px) clamp(20px, 3vw, 36px);
+}
+.js-hero__con { position: absolute; right: clamp(16px, 6vw, 96px); bottom: 26px; width: clamp(220px, 32vw, 460px); height: auto; z-index: 1; overflow: visible; }
+.js-hero__con polyline { fill: none; stroke: #ffe08a; stroke-width: 1.2; stroke-dasharray: 4 5; opacity: .55; stroke-dashoffset: 300; animation: js-draw 2.4s .3s cubic-bezier(.6, 0, .3, 1) forwards; }
+.js-hero__con circle { fill: #ffe08a; filter: drop-shadow(0 0 6px rgba(255, 224, 138, .95)); opacity: 0; animation: js-pop .5s cubic-bezier(.2, .8, .2, 1.4) forwards; }
+@keyframes js-draw { to { stroke-dashoffset: 0; } }
+@keyframes js-pop { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: none; } }
+.js-hero__con circle { transform-box: fill-box; transform-origin: center; }
+.js-hero__media { position: absolute; inset: 0; z-index: 0; }
+.js-hero__media i { position: absolute; border-radius: 50%; background: #fff; opacity: .3; will-change: opacity; animation: js-sky 3.8s ease-in-out infinite; }
+@keyframes js-sky { 0%, 100% { opacity: .12; } 50% { opacity: .75; } }
+.js-hero__shade { position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: none; }
+.js-hero__inner {
+  position: relative; z-index: 2; max-width: 1320px; height: 100%; margin: 0 auto;
+  padding: 84px clamp(20px, 3.4vw, 48px) 0; display: flex; flex-direction: column; justify-content: center; gap: 10px;
+}
+.js-hero__eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: #7ff0e0; animation: js-rise .7s .1s cubic-bezier(.2, .8, .2, 1) both; }
+.js-hero__eyebrow svg { width: 15px; height: 15px; color: var(--js-gold); animation: js-twinkle 2.6s ease-in-out infinite; }
+.js-hero h1 { margin: 0; font: 700 clamp(30px, 3.6vw, 46px)/1.08 var(--js-font); letter-spacing: -.02em; color: #fff; max-width: 15ch; animation: js-rise .7s .18s cubic-bezier(.2, .8, .2, 1) both; }
+.js-hero p { margin: 0; max-width: 46ch; font-size: 16px; line-height: 1.5; color: rgba(225, 235, 250, .72); animation: js-rise .7s .26s cubic-bezier(.2, .8, .2, 1) both; }
+
+/* Шапканың астындағы мазмұн бетке сіңген шапканың үстіне сәл шығады */
+.js-shell + * { position: relative; z-index: 1; }
+
+@keyframes js-drop { from { opacity: 0; transform: translateY(-14px); } to { opacity: 1; transform: none; } }
+@keyframes js-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes js-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes js-twinkle { 0%, 100% { transform: scale(1) rotate(0); opacity: 1; } 50% { transform: scale(.78) rotate(18deg); opacity: .7; } }
+
+@media (max-width: 1080px) {
+  .js-bar { grid-template-columns: auto 1fr auto; padding-left: 14px; }
+  .js-burger { display: grid; }
+  .js-nav { display: none; }
+  .js-brand i, .js-brand span { display: none; }
+}
+@media (max-width: 760px) {
+  .js-bar-wrap { padding: 10px 10px 0; }
+  .js-bar { height: 56px; }
+  .js-hero { height: auto; min-height: 250px; margin-top: -66px; }
+  .js-hero__con { width: 170px; bottom: auto; top: 78px; opacity: .7; }
+  .js-hero__inner { padding-top: 108px; justify-content: flex-end; padding-bottom: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js-hero__media i, .js-hero__con polyline, .js-hero__con circle { animation: none; opacity: .6; stroke-dashoffset: 0; }
+  .js-bar, .js-hero__eyebrow, .js-hero h1, .js-hero p, .js-hero__eyebrow svg { animation: none; }
+}
+
+[data-theme='dark'] .js-shell { --js-page: #0a1a1f; }

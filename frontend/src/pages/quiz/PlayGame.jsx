@@ -11,7 +11,8 @@ import {
 } from '../../components/quiz/GameParts';
 import { ShapeIcon, CheckIcon, CrossIcon, ClockIcon } from '../../components/quiz/shapes';
 import { ANSWER_META, formatScore } from '../../components/quiz/answerMeta';
-import juz40Logo from '../../assets/juz40-logo.png';
+import BrandMark from '../../components/quiz/BrandMark';
+import MascotClip from '../../components/quiz/MascotClip';
 import { mascotFor, winnerMascot } from '../../utils/subjectMascot';
 import '../../styles/game.css';
 
@@ -106,8 +107,7 @@ function JoinFlow({ onJoined, notice }) {
       <Backdrop />
       <div className="qg-join">
         <div className="qg-join__brand">
-          <img src={juz40Logo} alt="" />
-          <span>JUZ40</span>
+          <BrandMark />
         </div>
         <img className="qg-join__mascot qg-mascot" src={mascotFor(game?.subject)} alt="" />
 
@@ -301,6 +301,7 @@ function Play({ session, onLeave }) {
           {myChoice ? (
             <div className="qg-pcenter">
               {/* Бейтарап белгі: жасыл «галочка» дұрыс жауап деп қабылданып қалмасын */}
+              <MascotClip name="think" className="qg-clip--wait" />
               <div className="qg-sent" role="status">
                 <ClockIcon size={34} />
               </div>

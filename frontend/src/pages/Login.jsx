@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import MediaLogo from '../components/MediaLogo';
@@ -7,6 +7,7 @@ import TelegramLinkForm from '../components/TelegramLinkForm';
 import { isTelegramWebApp } from '../utils/telegram';
 import FilmStrips from '../components/FilmStrips';
 import DeptTikToks from '../components/DeptTikToks';
+import WelcomeIntro from '../components/WelcomeIntro';
 import '../styles/juz40-font.css';
 import '../styles/login.css';
 
@@ -21,6 +22,9 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
+  // Кіру сәтті болса: алдымен шоқжұлдыз сәлемдесуі, сосын кабинет
+  const [welcome, setWelcome] = useState(null);
+  const enter = useCallback(() => navigate('/'), [navigate]);
 
   // Telegram Mini App ішінде — тар WebView-ге арналған жеке ағын.
   // Барлық hook-тардан КЕЙІН тексеріледі (Rules of Hooks).
@@ -32,7 +36,9 @@ export default function Login() {
     setError('');
     try {
       await login(form.phone, form.password);
-      navigate('/dashboard');
+      let user = {};
+      try { user = JSON.parse(localStorage.getItem('user') || '{}'); } catch { /* бос */ }
+      setWelcome({ name: user.fullName || user.username || '' });
     } catch (err) {
       setError(err.response?.data?.error || 'Телефон немесе пароль қате');
     } finally {
@@ -72,6 +78,7 @@ export default function Login() {
       </section>
 
       <BrandPanel />
+      {welcome && <WelcomeIntro name={welcome.name} onDone={enter} />}
     </div>
   );
 }
