@@ -19,6 +19,7 @@ const POSTERS = import.meta.glob('../assets/hero/mascots/*.jpg', { eager: true, 
 const HF = 'https://d8j0ntlcm91z4.cloudfront.net/user_3ImXM5VQDjUxtf69UH9Pb84ISAS/';
 const REMOTE = {
   schedule: `${HF}hf_20261204_154400_900bb234-c368-4e69-8b55-9386dc3836a7.mp4`,
+  hello: `${HF}hf_20261204_155510_dc86a23f-804a-4a41-bb69-704052fc70a0.mp4`,
 };
 const clip = (name) => CLIPS[`../assets/hero/mascots/${name}.mp4`] || REMOTE[name] || null;
 const poster = (name) => POSTERS[`../assets/hero/mascots/${name}.jpg`] || null;
